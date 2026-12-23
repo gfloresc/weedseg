@@ -199,7 +199,7 @@ def fig_teaser(a, gaps, out):
     """Resumen: mIoU en Random (hueco) vs. media bajo cambio de dominio (lleno), T3; la barra es la brecha Δ."""
     sub = a[a.treatment == "T3"]
     order = sorted(ALL, key=lambda m: gaps["T3"][m][0])
-    fig, ax = plt.subplots(figsize=(3.5, 3.2))
+    fig, ax = plt.subplots(figsize=(3.9, 3.2))
     for y, mdl in enumerate(order):
         lab, col, mk = ALL[mdl]
         rnd = sub[(sub.model == mdl) & (sub.split == "random")].miou_mean.item()
@@ -212,7 +212,7 @@ def fig_teaser(a, gaps, out):
         ax.text(0.812, y, f"$\\Delta={gap:.3f}$", va="center", fontsize=7.5)
     ax.set_yticks(range(len(order)), [ALL[m][0] for m in order])
     ax.set_xlabel("mIoU (T3)")
-    ax.set_xlim(0.665, 0.845)
+    ax.set_xlim(0.665, 0.875)
     ax.set_ylim(-0.6, len(order) + 0.55)  # franja superior libre para la leyenda
     ax.grid(axis="y", visible=False)
     h = [plt.Line2D([], [], marker="o", ls="", mfc="white", mec="black", label="Random"),
