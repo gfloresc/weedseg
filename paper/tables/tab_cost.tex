@@ -1,0 +1,18 @@
+\begin{tabular}{lrrrrr}
+\toprule
+Model & Params (M) & Trainable (M) & Train mem. (GB) & Train time (h) & Inference (ms/img) \\
+\midrule
+M1 SegFormer-B2 & 27.3 & 27.3 & 5.7 & 2.26 & 113 \\
+M2 DeepLabV3+ R50 & 26.7 & 26.7 & 1.9 & 1.35 & 52 \\
+M3 DINOv3-B (frozen) & 93.6 & 7.9 & 1.9 & 1.35 & 121 \\
+M4 DINOv3-B (LoRA) & 94.2 & 8.5 & 3.1 & 2.23 & 129 \\
+M5 MambaVision-T & 36.2 & 36.2 & 4.5 & 1.73 & 75 \\
+M6 SegFormer-B5 & 84.6 & 84.6 & 9.1 & 4.48 & 213 \\
+M7 DINOv2-B (frozen) & 94.5 & 7.9 & 2.4 & 1.50 & 125 \\
+M8 ViT-B IN21k (frozen) & 93.7 & 7.9 & 1.9 & 1.25 & 101 \\
+\midrule
+M9 DINO-B IN1k (frozen) & 93.7 & 7.9 & 1.9 & 1.25 & 101 \\
+M10 DeiT-B IN1k (frozen) & 93.7 & 7.9 & 1.9 & 1.25 & 101 \\
+M11 ViT-B IN21k (LoRA) & 94.3 & 8.5 & 3.1 & 1.96 & 109 \\
+\bottomrule
+\end{tabular}

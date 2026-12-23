@@ -1,0 +1,140 @@
+% Material suplementario (CEA). Compilar en paper/cea/: ~/.local/opt/tectonic/tectonic supplement.tex
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../}}
+\makeatletter\def\input@path{{../}}\makeatother
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thesection}{S\arabic{section}}
+\begin{document}
+\begin{frontmatter}
+\title{Supplementary Material for ``Beyond random splits: how far frozen foundation backbones generalize in maize--weed segmentation''}
+\author{Gerardo Flores}
+\end{frontmatter}
+
+\section{Additional in-dataset and transfer results}\label{sec:s-extra}
+\begin{table}[h]\centering\small
+\caption{T2 (soil / maize / weed) test mIoU on CropAndWeed (mean $\pm$ std over 3 seeds; M1--M5).}\label{tab:s-t2}
+\resizebox{\linewidth}{!}{\input{tables/tab_miou_t2.tex}}
+\end{table}
+
+\begin{table}[h]\centering\small
+\caption{Session-level (cluster) bootstrap per shift split: observed difference in test mIoU (each model averaged
+over 3 seeds) and 95\% percentile interval over 10,000 resamples of the test sessions of that split.}\label{tab:s-boot}
+\resizebox{0.9\linewidth}{!}{\input{tables/tab_boot_splits.tex}}
+\end{table}
+
+\begin{table}[h]\centering\small
+\caption{Transfer without retraining with the best inference scale per model on ACRE and WeedsGalore (an optimistic
+oracle choice made on the test images; WE3DS and CropAndWeed columns as in the main text). Bold: best per column.}\label{tab:s-oracle}
+\resizebox{\linewidth}{!}{\input{tables/tab_transfer_oracle.tex}}
+\end{table}
+
+\begin{table}[h]\centering\small
+\caption{Sensitivity of the coverage-based plant detection F1 to the coverage threshold (T3, mean of the three shift
+splits and 3 seeds). A reference plant counts as detected, and a predicted plant as correct, when at least the given
+fraction of its (evaluable) area carries its class. The main text uses 25\%.}\label{tab:s-cover}
+\resizebox{0.8\linewidth}{!}{\input{tables/tab_cover_sens.tex}}
+\end{table}
+
+\begin{table}[h]\centering\small
+\caption{Synthetic resolution ablation on the CropAndWeed random-split test images (T3, mean of 3 seeds). Smaller:
+images reduced by the given factor before inference, so plants appear smaller (lower ground resolution); Blurred:
+images reduced and enlarged back to the original size, which removes detail without changing the apparent size.
+Predictions are compared with the original masks. Maize$\to$NLW: fraction of maize pixels predicted as NLW.}\label{tab:s-res}
+\resizebox{0.85\linewidth}{!}{\input{tables/tab_resolution.tex}}
+\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{figures/fig_miou_splits.pdf}
+\caption{Test mIoU per split (mean $\pm$ std, 3 seeds) for T3 (left) and T2 (right). Shaded: domain-shift
+splits.}\label{fig:s-miou}
+\end{figure}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.6\linewidth]{figures/fig_generalization_gap.pdf}
+\caption{Generalization gap $\Delta$ (random split minus mean of the three shift splits) per model; T3 solid, T2
+hatched.}\label{fig:s-gap}
+\end{figure}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.6\linewidth]{figures/fig_nlw_size_recall.pdf}
+\caption{NLW plant recall by plant size (reference area), averaged over the shift splits and seeds.}\label{fig:s-size}
+\end{figure}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{figures/fig_weeds_iou.pdf}
+\caption{NLW and BLW IoU per split (T3, mean $\pm$ std).}\label{fig:s-weeds}
+\end{figure}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{figures/fig_cost.pdf}
+\caption{Domain-shift mIoU (T3) vs.\ inference time and training memory.}\label{fig:s-cost}
+\end{figure}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.85\linewidth]{figures/fig_weedsgalore_scale.pdf}
+\caption{WeedsGalore: mIoU and maize IoU vs.\ the upsampling factor applied before inference (mean $\pm$ std over
+3 seeds; colors and markers as in the shift-hierarchy figure of the main text).}\label{fig:s-wgscale}
+\end{figure}
+\clearpage
+\section{Morphological priors for grasses}\label{sec:priors}
+NLW errors come from small, thin plants (Sec.~5 of the main text). Agronomists describe grass seedlings by exactly
+these traits---narrow parallel-veined blades, a two-ranked fan, a tuft on bare soil---so we tested whether injecting
+such knowledge helps, either as text or as a loss. Both tests use M3 (frozen DINOv3) as the base, its recipe, and three
+seeds per configuration.
+
+\paragraph{Text-description prototypes} We replace the linear classifier of M3 by a projection of the fused 1/4-scale
+features into the embedding space of the CLIP ViT-L/14 text encoder~\citep{clip} and score each pixel by the
+temperature-scaled cosine similarity to six frozen text embeddings per class, aggregated with log-sum-exp. The
+\emph{expert} descriptions combine flora and extension-service traits with what is visible in field images (for NLW,
+e.g., ``thin, linear, strap-like green leaf blades only a few millimetres wide, much narrower and shorter than the
+maize leaves''), and were frozen before any test evaluation. Controls keep the architecture and change only the
+prototypes: class names in six templates (L1), morphology without field context (L3), class names followed by random
+character strings as in WaffleCLIP~\citep{waffleclip} (L4), and prototypes learned from scratch without text (L5).
+Expert descriptions (L2) are no better than any control (Table~\ref{tab:lang}): L1--L5 lie within 0.007 mIoU of each
+other and of M3 on every split, and random words match expert text. With 2\% or 10\% of the training images
+(Table~\ref{tab:lowlabel}; subsets drawn per seed and shared by all variants, 20k iterations), differences stay
+within the seed spread. The only consistent effect appears with 2\% of the labels on Exp.$\to$Comm., where any fixed
+text anchor---names, expert text or random words---raises NLW plant F1 to 0.56--0.61 against 0.50--0.52 for the linear
+head and learned prototypes; since random words do as well as expert descriptions, the gain is more plausibly a regularization effect
+of fixed anchors than an effect of the described morphology, although we did not test this directly.
+
+\begin{table}[t]\centering\small
+\caption{Text prototypes on frozen DINOv3 (T3, mean of 3 seeds per split). dom: mean of the three shift splits;
+$\Delta$: Random $-$ dom; last column: recall of NLW plants below $32^2$ px on Exp.$\to$Comm. L6/L7 add a
+high-resolution RGB branch and the skeleton-recall loss ($w=1$).}\label{tab:lang}
+\resizebox{\linewidth}{!}{\input{tables/tab_lang.tex}}
+\end{table}
+
+\begin{table}[t]\centering\small
+\caption{Low-label regime (2\% = 17--26 images, 10\% = 83--128 images; 20k iterations). mIoU mean $\pm$ std over 3
+seeds and NLW plant F1. With 2\% of the labels the seed spread is large; differences smaller than it should
+not be read as significant.}\label{tab:lowlabel}
+\resizebox{\linewidth}{!}{\input{tables/tab_lowlabel.tex}}
+\end{table}
+
+\paragraph{Thin-structure loss} We use a per-class variant of Skeleton Recall~\citep{skelrecall}: it adds a soft recall term on a dilated morphological skeleton computed separately for each plant class, which favors keeping thin blades connected. Added to M3, it trades IoU for recall
+monotonically with its weight (Table~\ref{tab:skel}): at $w=1$ the recall of small NLW plants rises from 0.86 to 0.94
+on the random split and from 0.61 to 0.76 on Exp.$\to$Comm., while NLW IoU under shift falls from 0.40 to 0.36 and
+mIoU by 0.040 on the random split and by 0.025 on the shift-split mean. A high-resolution RGB branch alone changes nothing, so the recall gain of the full models (L6,
+L7) comes from the loss. On WE3DS the loss does not help (NLW IoU 0.649 without, 0.641 at $w=0.1$, 0.568 at $w=1$). For
+a sprayer, where a missed weed survives while a slightly enlarged mask costs little herbicide, a small weight may be
+worth its cost in-domain, but it is a tunable operating point rather than a generalizable improvement.
+
+\begin{table}[t]\centering\small
+\caption{Skeleton Recall and a high-resolution branch added to M3 (T3, mean of 3 seeds). Rec.$_\mathrm{NLW<32^2}$:
+recall of small NLW plants. Last column: WE3DS test without retraining.}\label{tab:skel}
+\resizebox{\linewidth}{!}{\input{tables/tab_skel.tex}}
+\end{table}
+
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{../refs}
+\end{document}

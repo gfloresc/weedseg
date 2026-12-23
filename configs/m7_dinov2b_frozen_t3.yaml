@@ -1,0 +1,10 @@
+# Control del backbone de M3: DINOv2 ViT-B/14 (autosupervisado) congelado, mismo decoder y receta que M3.
+base: base.yaml
+run_name: m7_dinov2b_frozen_t3
+model:
+  name: vit_frozen
+  pretrained: facebook/dinov2-base
+  out_indices: [3, 6, 9, 12]
+  decoder_dim: 256
+data:
+  treatment: T3

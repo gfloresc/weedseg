@@ -1,0 +1,5 @@
+# Matriz de la fase 1: presupuesto completo (base.yaml), 3 semillas, receta común con Dice solo sobre clases presentes.
+base: ../m4_dinov3b_lora_t2.yaml
+run_name: m4_dinov3b_lora_t2_lighting_sunny2diffuse
+data:
+  split_dir: splits/cropandweed_maize/lighting_sunny2diffuse

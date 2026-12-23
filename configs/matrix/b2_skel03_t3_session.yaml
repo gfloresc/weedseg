@@ -1,0 +1,7 @@
+# Fase 1c-B: separar rama HR y Skeleton Recall (sobre M3 sin texto), presupuesto completo.
+base: ../m3_dinov3b_frozen_t3.yaml
+run_name: b2_skel03_t3_session
+loss:
+  skel_weight: 0.3
+data:
+  split_dir: splits/cropandweed_maize/session

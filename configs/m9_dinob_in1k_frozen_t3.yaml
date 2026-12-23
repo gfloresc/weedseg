@@ -1,0 +1,10 @@
+# Control de datos de preentrenamiento: DINO ViT-B/16 autosupervisado en ImageNet-1k, congelado, decoder y receta de M3.
+base: base.yaml
+run_name: m9_dinob_in1k_frozen_t3
+model:
+  name: vit_frozen
+  pretrained: facebook/dino-vitb16
+  out_indices: [3, 6, 9, 12]
+  decoder_dim: 256
+data:
+  treatment: T3

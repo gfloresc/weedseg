@@ -1,0 +1,7 @@
+base: base.yaml
+run_name: m1_segformer_t2
+model:
+  name: segformer
+  pretrained: nvidia/mit-b2
+data:
+  treatment: T2

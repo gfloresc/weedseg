@@ -1,0 +1,14 @@
+# Ajuste en el dominio destino con pocas etiquetas: 5 imágenes de we3ds, inicio preentrenamiento genérico; sin validación, se evalúa el último checkpoint.
+base: ../m4_dinov3b_lora_t3.yaml
+run_name: t_m4_gen_k5_t3_we3ds
+data:
+  name: we3ds
+  root: ${DATA_ROOT}/we3ds
+  split_dir: external/we3ds
+  val_split: none
+  test_split: test
+  n_train: 5
+train:
+  iters: 3000
+  warmup_iters: 300
+  ckpt_every: 500

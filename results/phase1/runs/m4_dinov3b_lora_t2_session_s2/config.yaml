@@ -1,0 +1,46 @@
+out_root: /scratch/user/USER/weedseg_runs
+data:
+  name: cropandweed
+  root: /scratch/user/USER/datasets/cropandweed/data
+  split_dir: splits/cropandweed_maize/session
+  treatment: T2
+  patch_size: 512
+train:
+  iters: 40000
+  batch_size: 4
+  grad_accum: 2
+  lr: 6.0e-05
+  head_lr_mult: 10
+  weight_decay: 0.01
+  warmup_iters: 1500
+  grad_clip: 1.0
+  amp: bf16
+  num_workers: 8
+  log_every: 50
+  val_every: 2000
+  ckpt_every: 500
+  seeds:
+  - 0
+  - 1
+  - 2
+loss:
+  ce_weight: 1.0
+  dice_weight: 1.0
+  dice_present_only: true
+eval:
+  window: 512
+  stride: 384
+  batch: 8
+run_name: m4_dinov3b_lora_t2_session
+model:
+  name: dinov3
+  pretrained: facebook/dinov3-vitb16-pretrain-lvd1689m
+  mode: lora
+  out_indices:
+  - 3
+  - 6
+  - 9
+  - 12
+  lora_r: 16
+  lora_alpha: 16
+  decoder_dim: 256

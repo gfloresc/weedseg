@@ -1,0 +1,10 @@
+# Subconjunto de desarrollo (mismo presupuesto corto que M1-M4 dev500).
+base: m5_mambavision_t_t3.yaml
+run_name: m5_mambavision_t_t3_dev500
+data:
+  split_dir: splits/cropandweed_maize/random_dev500
+train:
+  iters: 4000
+  warmup_iters: 300
+  val_every: 1000
+  seeds: [0]

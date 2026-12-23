@@ -1,0 +1,13 @@
+# Diseño 2x2 preentrenamiento x adaptación: ViT-B/16 supervisado IN21k con LoRA (misma configuración que M4).
+base: base.yaml
+run_name: m11_vitb_in21k_lora_t3
+model:
+  name: vit_frozen
+  pretrained: google/vit-base-patch16-224-in21k
+  mode: lora
+  lora_r: 16
+  lora_alpha: 16
+  out_indices: [3, 6, 9, 12]
+  decoder_dim: 256
+data:
+  treatment: T3

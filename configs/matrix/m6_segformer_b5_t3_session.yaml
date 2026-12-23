@@ -1,0 +1,5 @@
+# Control de capacidad (SegFormer-B5), presupuesto completo, 3 semillas.
+base: ../m6_segformer_b5_t3.yaml
+run_name: m6_segformer_b5_t3_session
+data:
+  split_dir: splits/cropandweed_maize/session

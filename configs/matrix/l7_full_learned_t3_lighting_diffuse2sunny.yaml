@@ -1,0 +1,11 @@
+# Experimento de prototipos de texto (fase 1b): presupuesto completo, 3 semillas, misma receta que la matriz.
+base: ../lang/base_lang.yaml
+run_name: l7_full_learned_t3_lighting_diffuse2sunny
+model:
+  protos: learned
+  variant: expert
+  hr: true
+loss:
+  skel_weight: 1.0
+data:
+  split_dir: splits/cropandweed_maize/lighting_diffuse2sunny

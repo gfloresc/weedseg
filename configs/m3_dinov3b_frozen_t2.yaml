@@ -1,0 +1,12 @@
+base: base.yaml
+run_name: m3_dinov3b_frozen_t2
+model:
+  name: dinov3
+  pretrained: facebook/dinov3-vitb16-pretrain-lvd1689m   # requiere aceptar la licencia en Hugging Face
+  mode: frozen
+  out_indices: [3, 6, 9, 12]
+  lora_r: 16
+  lora_alpha: 16
+  decoder_dim: 256
+data:
+  treatment: T2

@@ -1,0 +1,5 @@
+# Subconjunto de desarrollo con split por sesión (sesiones de test no vistas en train).
+base: m2_deeplabv3plus_t2_dev500.yaml
+run_name: m2_deeplabv3plus_t2_session_dev500
+data:
+  split_dir: splits/cropandweed_maize/session_dev500

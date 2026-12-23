@@ -1,0 +1,5 @@
+# Control del backbone (fase de revisión): presupuesto completo, 3 semillas, receta común.
+base: ../m8_vitb_in21k_frozen_t3.yaml
+run_name: m8_vitb_in21k_frozen_t3_lighting_diffuse2sunny
+data:
+  split_dir: splits/cropandweed_maize/lighting_diffuse2sunny

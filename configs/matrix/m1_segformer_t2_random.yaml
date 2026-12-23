@@ -1,0 +1,5 @@
+# Matriz de la fase 1: presupuesto completo (base.yaml), 3 semillas, receta común con Dice solo sobre clases presentes.
+base: ../m1_segformer_t2.yaml
+run_name: m1_segformer_t2_random
+data:
+  split_dir: splits/cropandweed_maize/random

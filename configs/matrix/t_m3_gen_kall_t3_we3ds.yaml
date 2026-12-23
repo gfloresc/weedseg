@@ -1,0 +1,13 @@
+# Ajuste en el dominio destino con pocas etiquetas: all imágenes de we3ds, inicio preentrenamiento genérico; sin validación, se evalúa el último checkpoint.
+base: ../m3_dinov3b_frozen_t3.yaml
+run_name: t_m3_gen_kall_t3_we3ds
+data:
+  name: we3ds
+  root: ${DATA_ROOT}/we3ds
+  split_dir: external/we3ds
+  val_split: none
+  test_split: test
+train:
+  iters: 3000
+  warmup_iters: 300
+  ckpt_every: 500

@@ -1,0 +1,21 @@
+results/*
+# métricas de la matriz de la fase 1 (solo números; sin imágenes ni pesos)
+!results/phase1/
+!results/phase1b/
+!results/phase1c/
+*.pth
+*.ckpt
+.venv/
+__pycache__/
+*.pt
+*.tmp
+index.csv
+
+# notas internas (no públicas)
+SPEC.md
+reports/
+research_notes/
+paper/main.tex
+paper/main.pdf
+paper/cea/cover_letter.md
+paper/cea/highlights.txt

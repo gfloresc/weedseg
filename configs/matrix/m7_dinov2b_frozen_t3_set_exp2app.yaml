@@ -1,0 +1,5 @@
+# Control del backbone (fase de revisión): presupuesto completo, 3 semillas, receta común.
+base: ../m7_dinov2b_frozen_t3.yaml
+run_name: m7_dinov2b_frozen_t3_set_exp2app
+data:
+  split_dir: splits/cropandweed_maize/set_exp2app

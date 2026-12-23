@@ -1,0 +1,20 @@
+\begin{tabular}{lccccc}
+\toprule
+ & \multicolumn{2}{c}{Random split} & \multicolumn{3}{c}{Shift-split mean} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}
+Comparison & Diff. & 95\% CI & Diff. & 95\% CI & $P^*(\text{diff}\leq0)$ \\
+\midrule
+M3 DINOv3-B (frozen) $-$ M1 SegFormer-B2 & $-$0.010 & [$-$0.023, +0.000] & +0.015 & [+0.006, +0.026] & 0.000 \\
+M4 DINOv3-B (LoRA) $-$ M1 SegFormer-B2 & $-$0.001 & [$-$0.010, +0.006] & +0.018 & [+0.011, +0.028] & 0.000 \\
+M3 DINOv3-B (frozen) $-$ M5 MambaVision-T & $-$0.008 & [$-$0.021, +0.000] & +0.040 & [+0.028, +0.053] & 0.000 \\
+M3 DINOv3-B (frozen) $-$ M2 DeepLabV3+ R50 & +0.008 & [$-$0.006, +0.022] & +0.051 & [+0.039, +0.064] & 0.000 \\
+M3 DINOv3-B (frozen) $-$ M6 SegFormer-B5 & $-$0.009 & [$-$0.018, $-$0.002] & +0.017 & [+0.008, +0.026] & 0.000 \\
+M4 DINOv3-B (LoRA) $-$ M6 SegFormer-B5 & $-$0.000 & [$-$0.007, +0.005] & +0.020 & [+0.013, +0.028] & 0.000 \\
+M7 DINOv2-B (frozen) $-$ M8 ViT-B IN21k (frozen) & +0.014 & [+0.009, +0.020] & +0.040 & [+0.032, +0.051] & 0.000 \\
+M3 DINOv3-B (frozen) $-$ M8 ViT-B IN21k (frozen) & +0.011 & [+0.003, +0.018] & +0.035 & [+0.029, +0.044] & 0.000 \\
+M7 DINOv2-B (frozen) $-$ M1 SegFormer-B2 & $-$0.007 & [$-$0.017, +0.001] & +0.020 & [+0.011, +0.031] & 0.000 \\
+M9 DINO-B IN1k (frozen) $-$ M10 DeiT-B IN1k (frozen) & $-$0.002 & [$-$0.007, +0.002] & $-$0.001 & [$-$0.011, +0.009] & 0.557 \\
+M11 ViT-B IN21k (LoRA) $-$ M8 ViT-B IN21k (frozen) & +0.011 & [+0.007, +0.017] & +0.018 & [+0.012, +0.024] & 0.000 \\
+M4 DINOv3-B (LoRA) $-$ M11 ViT-B IN21k (LoRA) & +0.009 & [+0.001, +0.015] & +0.021 & [+0.016, +0.029] & 0.000 \\
+\bottomrule
+\end{tabular}

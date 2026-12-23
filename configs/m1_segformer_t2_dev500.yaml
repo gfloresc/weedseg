@@ -1,0 +1,10 @@
+# Subconjunto de desarrollo (500 imágenes): solo para validar el pipeline.
+base: m1_segformer_t2.yaml
+run_name: m1_segformer_t2_dev500
+data:
+  split_dir: splits/cropandweed_maize/random_dev500
+train:
+  iters: 4000
+  warmup_iters: 300
+  val_every: 1000
+  seeds: [0]

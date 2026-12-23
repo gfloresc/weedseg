@@ -1,0 +1,11 @@
+# Split de dominio 'lighting_sunny2diffuse' con el presupuesto corto de desarrollo (4000 iteraciones), 1 semilla.
+# Referencia: m1_segformer_t3_random_it4k / m1_segformer_t3_session_it4k (los conjuntos de test difieren).
+base: m1_segformer_t3.yaml
+run_name: m1_segformer_t3_lighting_sunny2diffuse_it4k
+data:
+  split_dir: splits/cropandweed_maize/lighting_sunny2diffuse
+train:
+  iters: 4000
+  warmup_iters: 300
+  val_every: 1000
+  seeds: [0]

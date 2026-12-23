@@ -1,0 +1,6 @@
+# Control de fuga por sesión: mismo val y test (mitad B de las sesiones de prueba) y mismo tamaño de train que
+# session_half; difiere solo en que el train incluye la otra mitad de las sesiones de prueba. Ver make_leak_split.py.
+base: ../m1_segformer_t3.yaml
+run_name: m1_segformer_t3_sessionleak
+data:
+  split_dir: splits/cropandweed_maize/session_leak

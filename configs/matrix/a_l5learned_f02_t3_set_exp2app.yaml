@@ -1,0 +1,12 @@
+# Fase 1c-A: régimen de pocas etiquetas (2% de train, subconjunto por semilla), 20k iteraciones.
+base: ../lang/base_lang.yaml
+run_name: a_l5learned_f02_t3_set_exp2app
+model:
+  protos: learned
+  variant: expert
+  hr: false
+train:
+  iters: 20000
+data:
+  split_dir: splits/cropandweed_maize/set_exp2app
+  train_fraction: 0.02

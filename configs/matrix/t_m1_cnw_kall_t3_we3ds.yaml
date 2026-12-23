@@ -1,0 +1,15 @@
+# Ajuste en el dominio destino con pocas etiquetas: all imágenes de we3ds, inicio CropAndWeed (best.pt, misma semilla); sin validación, se evalúa el último checkpoint.
+base: ../m1_segformer_t3.yaml
+run_name: t_m1_cnw_kall_t3_we3ds
+model:
+  init_ckpt: "{out_root}/results/m1_segformer_t3_random_s{seed}/ckpt/best.pt"
+data:
+  name: we3ds
+  root: ${DATA_ROOT}/we3ds
+  split_dir: external/we3ds
+  val_split: none
+  test_split: test
+train:
+  iters: 3000
+  warmup_iters: 300
+  ckpt_every: 500

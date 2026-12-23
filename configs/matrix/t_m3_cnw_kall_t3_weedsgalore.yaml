@@ -1,0 +1,15 @@
+# Ajuste en el dominio destino con pocas etiquetas: all imágenes de weedsgalore, inicio CropAndWeed (best.pt, misma semilla); sin validación, se evalúa el último checkpoint.
+base: ../m3_dinov3b_frozen_t3.yaml
+run_name: t_m3_cnw_kall_t3_weedsgalore
+model:
+  init_ckpt: "{out_root}/results/m3_dinov3b_frozen_t3_random_s{seed}/ckpt/best.pt"
+data:
+  name: weedsgalore
+  root: ${DATA_ROOT}/weedsgalore/weedsgalore-dataset
+  split_dir: external/weedsgalore
+  val_split: none
+  test_split: valtest
+train:
+  iters: 3000
+  warmup_iters: 300
+  ckpt_every: 500

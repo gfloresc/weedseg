@@ -1,0 +1,11 @@
+# Split completo 'random' con el presupuesto corto de desarrollo (4000 iteraciones) y 3 semillas:
+# compara aleatorio vs sesiones no vistas con el mismo tamaño de entrenamiento (~1290 imágenes).
+base: m1_segformer_t3.yaml
+run_name: m1_segformer_t3_random_it4k
+data:
+  split_dir: splits/cropandweed_maize/random
+train:
+  iters: 4000
+  warmup_iters: 300
+  val_every: 1000
+  seeds: [0, 1, 2]

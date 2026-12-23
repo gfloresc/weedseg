@@ -1,0 +1,8 @@
+# Dependencias extra de M5 (MambaVision). Instalar DESPUÉS de requirements.txt y sin dependencias, porque
+# mambavision 1.2.0 fija versiones viejas de timm/transformers/mamba-ssm que no se usan en su código de modelo:
+#   uv pip install --python .venv/bin/python --no-deps -r requirements-m5.txt
+# mamba-ssm: rueda oficial precompilada para torch 2.8 + CUDA 12 + cp311 + cxx11abi (no requiere compilar).
+# Exige GLIBC >= 2.32; en Launch (GLIBC 2.28) compilar con scripts/slurm/build_mamba.sbatch.
+mamba_ssm @ https://github.com/state-spaces/mamba/releases/download/v2.3.2.post1/mamba_ssm-2.3.2.post1+cu12torch2.8cxx11abiTRUE-cp311-cp311-linux_x86_64.whl
+mambavision==1.2.0
+einops==0.8.2

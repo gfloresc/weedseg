@@ -1,0 +1,8 @@
+# Fase 1c-A: régimen de pocas etiquetas (10% de train, subconjunto por semilla), 20k iteraciones.
+base: ../m3_dinov3b_frozen_t3.yaml
+run_name: a_m3_f10_t3_set_exp2app
+train:
+  iters: 20000
+data:
+  split_dir: splits/cropandweed_maize/set_exp2app
+  train_fraction: 0.1

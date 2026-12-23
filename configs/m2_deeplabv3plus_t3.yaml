@@ -1,0 +1,8 @@
+base: base.yaml
+run_name: m2_deeplabv3plus_t3
+model:
+  name: deeplabv3plus
+  encoder: resnet50
+  encoder_weights: imagenet
+data:
+  treatment: T3

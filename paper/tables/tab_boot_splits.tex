@@ -1,0 +1,44 @@
+\begin{tabular}{llcc}
+\toprule
+Split & Comparison & Difference & 95\% CI \\
+\midrule
+Exp.$\to$Comm. & M3 DINOv3-B (frozen) $-$ M1 SegFormer-B2 & +0.003 & [$-$0.007, +0.017] \\
+Exp.$\to$Comm. & M4 DINOv3-B (LoRA) $-$ M1 SegFormer-B2 & +0.017 & [+0.009, +0.029] \\
+Exp.$\to$Comm. & M3 DINOv3-B (frozen) $-$ M5 MambaVision-T & +0.010 & [$-$0.002, +0.027] \\
+Exp.$\to$Comm. & M3 DINOv3-B (frozen) $-$ M2 DeepLabV3+ R50 & +0.032 & [+0.013, +0.056] \\
+Exp.$\to$Comm. & M3 DINOv3-B (frozen) $-$ M6 SegFormer-B5 & +0.003 & [$-$0.009, +0.020] \\
+Exp.$\to$Comm. & M4 DINOv3-B (LoRA) $-$ M6 SegFormer-B5 & +0.018 & [+0.009, +0.031] \\
+Exp.$\to$Comm. & M7 DINOv2-B (frozen) $-$ M8 ViT-B IN21k (frozen) & +0.058 & [+0.042, +0.073] \\
+Exp.$\to$Comm. & M3 DINOv3-B (frozen) $-$ M8 ViT-B IN21k (frozen) & +0.041 & [+0.029, +0.055] \\
+Exp.$\to$Comm. & M7 DINOv2-B (frozen) $-$ M1 SegFormer-B2 & +0.019 & [+0.012, +0.030] \\
+Exp.$\to$Comm. & M9 DINO-B IN1k (frozen) $-$ M10 DeiT-B IN1k (frozen) & +0.006 & [$-$0.007, +0.020] \\
+Exp.$\to$Comm. & M11 ViT-B IN21k (LoRA) $-$ M8 ViT-B IN21k (frozen) & +0.020 & [+0.007, +0.030] \\
+Exp.$\to$Comm. & M4 DINOv3-B (LoRA) $-$ M11 ViT-B IN21k (LoRA) & +0.036 & [+0.026, +0.048] \\
+\midrule
+Sunny$\to$Diffuse & M3 DINOv3-B (frozen) $-$ M1 SegFormer-B2 & +0.008 & [+0.002, +0.020] \\
+Sunny$\to$Diffuse & M4 DINOv3-B (LoRA) $-$ M1 SegFormer-B2 & +0.002 & [$-$0.003, +0.012] \\
+Sunny$\to$Diffuse & M3 DINOv3-B (frozen) $-$ M5 MambaVision-T & +0.063 & [+0.028, +0.102] \\
+Sunny$\to$Diffuse & M3 DINOv3-B (frozen) $-$ M2 DeepLabV3+ R50 & +0.044 & [+0.033, +0.060] \\
+Sunny$\to$Diffuse & M3 DINOv3-B (frozen) $-$ M6 SegFormer-B5 & +0.015 & [+0.009, +0.024] \\
+Sunny$\to$Diffuse & M4 DINOv3-B (LoRA) $-$ M6 SegFormer-B5 & +0.009 & [+0.003, +0.017] \\
+Sunny$\to$Diffuse & M7 DINOv2-B (frozen) $-$ M8 ViT-B IN21k (frozen) & +0.036 & [+0.029, +0.053] \\
+Sunny$\to$Diffuse & M3 DINOv3-B (frozen) $-$ M8 ViT-B IN21k (frozen) & +0.034 & [+0.028, +0.049] \\
+Sunny$\to$Diffuse & M7 DINOv2-B (frozen) $-$ M1 SegFormer-B2 & +0.009 & [+0.003, +0.023] \\
+Sunny$\to$Diffuse & M9 DINO-B IN1k (frozen) $-$ M10 DeiT-B IN1k (frozen) & $-$0.012 & [$-$0.028, +0.005] \\
+Sunny$\to$Diffuse & M11 ViT-B IN21k (LoRA) $-$ M8 ViT-B IN21k (frozen) & +0.013 & [+0.009, +0.020] \\
+Sunny$\to$Diffuse & M4 DINOv3-B (LoRA) $-$ M11 ViT-B IN21k (LoRA) & +0.016 & [+0.011, +0.026] \\
+\midrule
+Diffuse$\to$Sunny & M3 DINOv3-B (frozen) $-$ M1 SegFormer-B2 & +0.034 & [+0.013, +0.057] \\
+Diffuse$\to$Sunny & M4 DINOv3-B (LoRA) $-$ M1 SegFormer-B2 & +0.036 & [+0.017, +0.057] \\
+Diffuse$\to$Sunny & M3 DINOv3-B (frozen) $-$ M5 MambaVision-T & +0.046 & [+0.029, +0.063] \\
+Diffuse$\to$Sunny & M3 DINOv3-B (frozen) $-$ M2 DeepLabV3+ R50 & +0.075 & [+0.052, +0.097] \\
+Diffuse$\to$Sunny & M3 DINOv3-B (frozen) $-$ M6 SegFormer-B5 & +0.031 & [+0.014, +0.051] \\
+Diffuse$\to$Sunny & M4 DINOv3-B (LoRA) $-$ M6 SegFormer-B5 & +0.033 & [+0.018, +0.051] \\
+Diffuse$\to$Sunny & M7 DINOv2-B (frozen) $-$ M8 ViT-B IN21k (frozen) & +0.026 & [+0.010, +0.044] \\
+Diffuse$\to$Sunny & M3 DINOv3-B (frozen) $-$ M8 ViT-B IN21k (frozen) & +0.030 & [+0.018, +0.043] \\
+Diffuse$\to$Sunny & M7 DINOv2-B (frozen) $-$ M1 SegFormer-B2 & +0.030 & [+0.010, +0.054] \\
+Diffuse$\to$Sunny & M9 DINO-B IN1k (frozen) $-$ M10 DeiT-B IN1k (frozen) & +0.003 & [$-$0.009, +0.015] \\
+Diffuse$\to$Sunny & M11 ViT-B IN21k (LoRA) $-$ M8 ViT-B IN21k (frozen) & +0.021 & [+0.010, +0.031] \\
+Diffuse$\to$Sunny & M4 DINOv3-B (LoRA) $-$ M11 ViT-B IN21k (LoRA) & +0.011 & [$-$0.005, +0.028] \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,10 @@
+# Control del backbone de M3: ViT-B/16 supervisado en ImageNet-21k congelado, mismo decoder y receta que M3.
+base: base.yaml
+run_name: m8_vitb_in21k_frozen_t3
+model:
+  name: vit_frozen
+  pretrained: google/vit-base-patch16-224-in21k
+  out_indices: [3, 6, 9, 12]
+  decoder_dim: 256
+data:
+  treatment: T3

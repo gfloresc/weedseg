@@ -1,0 +1,10 @@
+# Control de datos de preentrenamiento: DeiT-B/16 supervisado en ImageNet-1k, congelado, decoder y receta de M3.
+base: base.yaml
+run_name: m10_deitb_in1k_frozen_t3
+model:
+  name: vit_frozen
+  pretrained: facebook/deit-base-patch16-224
+  out_indices: [3, 6, 9, 12]
+  decoder_dim: 256
+data:
+  treatment: T3

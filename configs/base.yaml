@@ -1,0 +1,31 @@
+# Protocolo común a todos los modelos. No cambiar entre modelos.
+out_root: ${OUT_ROOT}
+data:
+  name: cropandweed
+  root: ${DATA_ROOT}/cropandweed/data
+  split_dir: splits/cropandweed_maize/random
+  treatment: T3
+  patch_size: 512
+train:
+  iters: 40000
+  batch_size: 4         # efectivo = batch_size * grad_accum = 8 (8 GB de VRAM)
+  grad_accum: 2
+  lr: 6.0e-5
+  head_lr_mult: 10
+  weight_decay: 0.01
+  warmup_iters: 1500
+  grad_clip: 1.0
+  amp: bf16
+  num_workers: 8
+  log_every: 50
+  val_every: 2000
+  ckpt_every: 500
+  seeds: [0, 1, 2]
+loss:
+  ce_weight: 1.0
+  dice_weight: 1.0
+  dice_present_only: true   # Dice solo sobre clases presentes en el batch (evita el colapso de NLW); false = receta de las corridas hasta b5982e9
+eval:
+  window: 512
+  stride: 384
+  batch: 8

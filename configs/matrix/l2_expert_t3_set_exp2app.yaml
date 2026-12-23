@@ -1,0 +1,11 @@
+# Experimento de prototipos de texto (fase 1b): presupuesto completo, 3 semillas, misma receta que la matriz.
+base: ../lang/base_lang.yaml
+run_name: l2_expert_t3_set_exp2app
+model:
+  protos: text
+  variant: expert
+  hr: false
+loss:
+  skel_weight: 0
+data:
+  split_dir: splits/cropandweed_maize/set_exp2app

@@ -1,0 +1,11 @@
+# Split de dominio 'set_exp2app' con el presupuesto corto (4000 iteraciones), 1 semilla.
+# Referencia con la receta corregida: m{1,3,4}_..._set_exp2app_it4k_dfix (Launch).
+base: m5_mambavision_t_t3.yaml
+run_name: m5_mambavision_t_t3_set_exp2app_it4k
+data:
+  split_dir: splits/cropandweed_maize/set_exp2app
+train:
+  iters: 4000
+  warmup_iters: 300
+  val_every: 1000
+  seeds: [0]

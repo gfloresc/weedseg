@@ -1,0 +1,103 @@
+# Descripciones de texto por clase (T3: soil, crop, nlw, blw) para los prototipos de texto.
+# Congeladas el 2026-11-01, ANTES de evaluar cualquier modelo con texto en test.
+# Fuente: reports/Segmentación de malezas guiada por lenguaje.md (floras oficiales + extensión agrícola) y
+# observación directa de imágenes de entrenamiento de CropAndWeed (marcado [obs]): rastrojo seco lineal parecido
+# a gramíneas, suelo arcilloso agrietado o húmedo y oscuro, sombras duras, cotiledones de hoja ancha como pares de
+# puntos verdes, maíz joven a veces enrollado.
+# Cada variante tiene 6 descriptores por clase (mismo número para no confundir semántica con ensembling).
+
+expert:  # morfología + contexto de campo (método propuesto)
+  soil:
+    - A top-down photo of bare tilled field soil between maize rows, seen from about one metre above.
+    - Brown, grey-brown or reddish-brown earth with crumbs, clods, small stones and fine cracks.
+    - A dry pale grey clay crust broken by a network of cracks, or moist dark crumbly earth.  # [obs]
+    - A matte, uneven, granular ground surface with dark shadows cast by plants, people and clods.  # [obs] sombras
+    - Pieces of dry, straw-coloured dead crop stalks and residue lying on the ground, beige rather than green.  # [obs]
+    - The open background that surrounds the maize plants and the small weed seedlings.
+  crop:
+    - A top-down photo of a young maize (corn) plant standing on the crop row, seen from about one metre above.
+    - One stout upright shoot with a few long, wide, strap-shaped leaves several centimetres across.
+    - Leaves arching outward in two opposite ranks, forming an open two-armed star with a pale central midrib.
+    - The lowest leaf is short with a rounded, thumb-like tip; the later leaves are long and pointed.
+    - Smooth-edged, uniform bright to medium green leaves, sometimes curled or wilted in dry soil.  # [obs] enrollado
+    - Usually the largest plant in the scene, repeated at regular spacing along a straight line of maize plants.
+  nlw:
+    - A top-down photo of a small grass or sedge weed seedling on bare soil between maize rows, seen from about one metre above.
+    - Thin, linear, strap-like green leaf blades only a few millimetres wide, much narrower and shorter than the maize leaves.
+    - Leaves fanning out in two ranks from one point, or in three directions in sedges, like a small fan or star.
+    - A narrow tuft, a tillering clump, a flat rosette, or a low creeping mat of short leaves spreading over the soil.
+    - Light green, pale green, grey-green or glossy yellow-green, sometimes with a purplish or whitish base.
+    - Fine living green lines and spiky specks scattered irregularly over the soil, green rather than straw-coloured.  # [obs]
+  blw:
+    - A top-down photo of a small broad-leaved weed seedling on bare soil between maize rows, seen from about one metre above.
+    - A pair of small rounded, oval, heart- or kidney-shaped seed leaves, followed by wider true leaves.
+    - Leaves round, oval, diamond, heart, arrow or spoon shaped, often toothed, scalloped, lobed or finely divided.
+    - Leaves set as an opposite pair, a cross, a whorl, or a flat rosette pressed to the soil; some form low succulent mats.
+    - Green to dark green, often tinged red or purple, dusty mealy grey-white, silvery, or glossy.
+    - A compact roundish green patch, at the earliest stage just a pair of tiny green dots on the soil.  # [obs]
+
+names:  # control C1b: nombre de clase con plantillas (mismo número de descriptores)
+  soil: [a photo of bare soil., a top-down photo of bare soil., a close-up photo of bare soil., a field photo of bare soil., an image of bare soil in a field., a photo of the bare soil.]
+  crop: [a photo of maize., a top-down photo of maize., a close-up photo of maize., a field photo of maize., an image of maize in a field., a photo of the maize.]
+  nlw: [a photo of a narrow-leaf weed., a top-down photo of a narrow-leaf weed., a close-up photo of a narrow-leaf weed., a field photo of a narrow-leaf weed., an image of a narrow-leaf weed in a field., a photo of the narrow-leaf weed.]
+  blw: [a photo of a broad-leaf weed., a top-down photo of a broad-leaf weed., a close-up photo of a broad-leaf weed., a field photo of a broad-leaf weed., an image of a broad-leaf weed in a field., a photo of the broad-leaf weed.]
+
+morph:  # control C2: morfología sin contexto de campo
+  soil:
+    - Brown, grey-brown or reddish-brown earth with crumbs, clods, small stones and fine cracks.
+    - A matte, uneven, granular surface with dark shadows.
+    - Dry pale earth or moist dark earth.
+    - Pieces of dry, straw-coloured or grey dead plant residue.
+    - Loose crumbly earth with small pebbles.
+    - Fine-grained earth with scattered clods.
+  crop:
+    - One stout upright shoot with a few long, wide, strap-shaped leaves several centimetres across.
+    - Leaves arching outward in two opposite ranks with a pale central midrib.
+    - The lowest leaf is short with a rounded, thumb-like tip; later leaves are long and pointed.
+    - Smooth-edged, uniform bright to medium green leaves with a slightly waxy surface.
+    - A young maize (corn) plant.
+    - Broad parallel-sided grass leaves.
+  nlw:
+    - Thin, linear, strap-like green leaf blades only a few millimetres wide.
+    - Leaves fanning out in two ranks from one point, or in three directions in sedges.
+    - A narrow tuft, a tillering clump, a flat rosette, or a low creeping mat of short leaves.
+    - Light green, pale green, grey-green or glossy yellow-green, sometimes with a purplish or whitish base.
+    - A young grass or sedge plant.
+    - Very fine, narrow, pointed grass leaves.
+  blw:
+    - A pair of small rounded, oval, heart- or kidney-shaped seed leaves, followed by wider true leaves.
+    - Leaves round, oval, diamond, heart, arrow or spoon shaped, often toothed, scalloped, lobed or finely divided.
+    - Leaves set as an opposite pair, a cross, a whorl, or a flat rosette; some form low succulent mats.
+    - Green to dark green, often tinged red or purple, dusty mealy grey-white, silvery, or glossy.
+    - A young broad-leaved plant.
+    - Small rounded leaves with toothed edges.
+
+waffle:  # control C4 (WaffleCLIP): nombre + palabras aleatorias de caracteres, semilla 0, 6 descriptores
+  soil:
+    - a top-down photo of bare soil, which has ynbiqp zjplsg ejeydtz rwzte dxcvk rdlnkt grpoqibz acxmwzv atpkhxkw cgshhzezr cckqpd rjwdr rgztr joctzmk.
+    - a top-down photo of bare soil, which has jfgf tvi ccvyee cwr mwqiqzhg snsiopvu zlcktdps kghaxidw lzfk bdzewh sur vcadugt.
+    - a top-down photo of bare soil, which has dmcldbt gfw pgx bvarntdic cujl fbqobt wmg lxpsf vgybzvff qidto fapvnsqj lmvierwa xckxbr ehypl.
+    - a top-down photo of bare soil, which has vlsut wjmx ucatgw fhhuo wvsnbm wsnyvwbfo iwf qprtya pkj obzzngruc xeamvnkag wya.
+    - a top-down photo of bare soil, which has qtdgdtug jiwfdpmuc ioz dieuquuld eiabbgvir lsbxw upwuoun rfgms aeeik zlwck tbbifesjl rejdpx bjfq cjmkjndd.
+    - a top-down photo of bare soil, which has pkzzkd dwpnbj xvefu mzucczc xhbm dmr jopzswv nclh syfng dcwaq yvgdpm gubzg.
+  crop:
+    - a top-down photo of maize, which has dgom redtp smuv qpvkpp vgrthakw kkbqeitz msjw zpczcqbc ebja okfzeuolq qqbscv zqytcxnyg.
+    - a top-down photo of maize, which has tnpzmts zava fjqsikcp ijynmzmbf ehjxkbbp eptwcv ezlnbtom bdpyea tte kdwrulgm.
+    - a top-down photo of maize, which has ypdbtwotu udvwt zemzj vzdqzgbz olygol ucbbpiaqv sghcyuy wqnqjde sncdnc nye azonvnap kxiclcdlw llf hlc.
+    - a top-down photo of maize, which has gagv xdxajlwa hefodpl ieaglkpj rukfs drs fmeez kqhh fjlnvbeta cwcenj nxesnju choul.
+    - a top-down photo of maize, which has bmnanxk gljpcf didrtwezw mfynnf okqe ouucp gjawotoag dyujr enwypcv yhrymi adivbaim swmodxi jyvgt.
+    - a top-down photo of maize, which has czi rkdqh fcnjjqesq grdnurmx zijolsuef wdm soervj upxng.
+  nlw:
+    - a top-down photo of a narrow-leaf weed, which has wqkpub jexpbt alpm qcv cvxvmalbd aiuwjxh ysjg now mfknu neoweqke folz.
+    - a top-down photo of a narrow-leaf weed, which has zpmxhz ogsw mbh cflbxuvf tjtc qyjylnob wqvurxns piwpgk bbbfl jua cznv.
+    - a top-down photo of a narrow-leaf weed, which has mrhogkt tcz kroki qbg cgqlg givxxjjqm plwhb rcaop obznpood.
+    - a top-down photo of a narrow-leaf weed, which has hdy ngot nry mbfhpheil ndrjt zgwjyoq oruiiha tzw.
+    - a top-down photo of a narrow-leaf weed, which has xnhg xvaxr nbdmuid slhvwwrv hxhcq vkhlu jsfeza qklsuaz.
+    - a top-down photo of a narrow-leaf weed, which has efqcey zyps wghxehyml seupdta tlpojah ufvpzxp kwcietm gkzjmbgb xxhko.
+  blw:
+    - a top-down photo of a broad-leaf weed, which has vvhilvfj lsr xue apuba bahu cblvn gone jfukx xnmanirrz vwoybsdn faqetv xweckhf azfx.
+    - a top-down photo of a broad-leaf weed, which has vrfwcntdt owettbik xxmaubpcl veohq fxymk zpmaj jrpbyrs ivbomxd lpbaix ivv wyjvygy qkmigds zhsvx vlfekxa.
+    - a top-down photo of a broad-leaf weed, which has bselljujk zmtnfa esboekaxp vyixtgcr ifqfcv fsdquzrt ynijja ywiirq kkgwznz ayqe vwzsmlobr utzzyh.
+    - a top-down photo of a broad-leaf weed, which has qfvgu uwpax hshifync ohxwoqz wdgfocnum inyyl kcjapay gymmn.
+    - a top-down photo of a broad-leaf weed, which has uvmwbsol seswikamp ebcslla gwd rpbkakme uinvetemj bfeepwu yxbxqbrw wumflzsc rfi zikw iziqoeyo ebusfuq ykc.
+    - a top-down photo of a broad-leaf weed, which has zothzoqf kuepyrbr qka ycdntlsok mqludekaf eaktgbnu wjz btyzwf cnbol.

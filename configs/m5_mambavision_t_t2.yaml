@@ -1,0 +1,10 @@
+base: base.yaml
+run_name: m5_mambavision_t_t2
+model:
+  name: mambavision
+  variant: mamba_vision_T      # NVIDIA MambaVision-T (ImageNet-1K), licencia NVIDIA Source Code License-NC
+  pretrained: true
+  drop_path_rate: 0.1
+  decoder_dim: 256
+data:
+  treatment: T2

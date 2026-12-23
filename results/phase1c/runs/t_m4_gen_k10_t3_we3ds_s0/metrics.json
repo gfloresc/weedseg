@@ -1,0 +1,169 @@
+{
+  "run_id": "t_m4_gen_k10_t3_we3ds_s0",
+  "run_name": "t_m4_gen_k10_t3_we3ds",
+  "model": "dinov3",
+  "treatment": "T3",
+  "split": "external/we3ds",
+  "seed": 0,
+  "iters": 3000,
+  "best_iter": 3000,
+  "train_time_s": 569.0178291797638,
+  "train_peak_gpu_mem_mb": 3198.68798828125,
+  "val": null,
+  "test": {
+    "per_class": {
+      "soil": {
+        "iou": 0.9972399199175398,
+        "dsc": 0.9986180528163215,
+        "precision": 0.9974425068061842,
+        "recall": 0.9997963729993993,
+        "support_px": 1842712405
+      },
+      "crop": {
+        "iou": 0.0,
+        "dsc": 0.0,
+        "precision": null,
+        "recall": 0.0,
+        "support_px": 4585845
+      },
+      "nlw": {
+        "iou": 0.0,
+        "dsc": 0.0,
+        "precision": null,
+        "recall": 0.0,
+        "support_px": 1594393
+      },
+      "blw": {
+        "iou": 0.5412279488344015,
+        "dsc": 0.7023334208852375,
+        "precision": 0.6532731829803333,
+        "recall": 0.7593607404718667,
+        "support_px": 11278862
+      }
+    },
+    "miou": 0.3846169671879853,
+    "dsc_macro": 0.4252378684253898,
+    "pixel_acc": 0.9950168030339761,
+    "confusion": [
+      [
+        1842337179,
+        0,
+        0,
+        375226
+      ],
+      [
+        1067204,
+        0,
+        0,
+        3518641
+      ],
+      [
+        942505,
+        0,
+        0,
+        651888
+      ],
+      [
+        2714137,
+        0,
+        0,
+        8564725
+      ]
+    ],
+    "confusion_row_norm": [
+      [
+        0.9997963729993993,
+        0.0,
+        0.0,
+        0.00020362700060078012
+      ],
+      [
+        0.23271698018576728,
+        0.0,
+        0.0,
+        0.7672830198142327
+      ],
+      [
+        0.5911371913950952,
+        0.0,
+        0.0,
+        0.4088628086049048
+      ],
+      [
+        0.24063925952813325,
+        0.0,
+        0.0,
+        0.7593607404718667
+      ]
+    ],
+    "classes": [
+      "soil",
+      "crop",
+      "nlw",
+      "blw"
+    ],
+    "objects": {
+      "cover": 0.25,
+      "min_area": 16,
+      "per_class": {
+        "crop": {
+          "recall": 0.0,
+          "precision": null,
+          "f1": null,
+          "n_gt": 207,
+          "n_pred": 0,
+          "recall_by_size": {
+            "small": 0.0,
+            "medium": 0.0,
+            "large": 0.0
+          },
+          "n_gt_by_size": {
+            "small": 32,
+            "medium": 74,
+            "large": 101
+          }
+        },
+        "nlw": {
+          "recall": 0.0,
+          "precision": null,
+          "f1": null,
+          "n_gt": 264,
+          "n_pred": 0,
+          "recall_by_size": {
+            "small": 0.0,
+            "medium": 0.0,
+            "large": 0.0
+          },
+          "n_gt_by_size": {
+            "small": 161,
+            "medium": 80,
+            "large": 23
+          }
+        },
+        "blw": {
+          "recall": 0.8801797304043935,
+          "precision": 0.8372154579142403,
+          "f1": 0.8581601730918876,
+          "n_gt": 2003,
+          "n_pred": 11334,
+          "recall_by_size": {
+            "small": 0.8068085106382978,
+            "medium": 0.9787234042553191,
+            "large": 1.0
+          },
+          "n_gt_by_size": {
+            "small": 1175,
+            "medium": 611,
+            "large": 217
+          }
+        }
+      }
+    },
+    "n_images": 1028,
+    "infer_ms_per_image": 103.62916848791099,
+    "peak_gpu_mem_mb": 2932.09375,
+    "window": 512,
+    "stride": 384,
+    "scale": 1.0
+  }
+}

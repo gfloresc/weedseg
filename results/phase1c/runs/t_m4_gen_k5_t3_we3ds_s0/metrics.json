@@ -1,0 +1,169 @@
+{
+  "run_id": "t_m4_gen_k5_t3_we3ds_s0",
+  "run_name": "t_m4_gen_k5_t3_we3ds",
+  "model": "dinov3",
+  "treatment": "T3",
+  "split": "external/we3ds",
+  "seed": 0,
+  "iters": 3000,
+  "best_iter": 3000,
+  "train_time_s": 570.0732288360596,
+  "train_peak_gpu_mem_mb": 3198.68798828125,
+  "val": null,
+  "test": {
+    "per_class": {
+      "soil": {
+        "iou": 0.9933496316549892,
+        "dsc": 0.9966637220889899,
+        "precision": 0.9934066865815337,
+        "recall": 0.999942185226674,
+        "support_px": 1842712405
+      },
+      "crop": {
+        "iou": 0.0,
+        "dsc": 0.0,
+        "precision": null,
+        "recall": 0.0,
+        "support_px": 4585845
+      },
+      "nlw": {
+        "iou": 0.0,
+        "dsc": 0.0,
+        "precision": null,
+        "recall": 0.0,
+        "support_px": 1594393
+      },
+      "blw": {
+        "iou": 0.2549211793322666,
+        "dsc": 0.406274407557466,
+        "precision": 0.6325042985312376,
+        "recall": 0.29924313286216286,
+        "support_px": 11278862
+      }
+    },
+    "miou": 0.31206770274681395,
+    "dsc_macro": 0.350734532411614,
+    "pixel_acc": 0.9923713948085663,
+    "confusion": [
+      [
+        1842605869,
+        0,
+        0,
+        106536
+      ],
+      [
+        2741908,
+        0,
+        0,
+        1843937
+      ],
+      [
+        1583863,
+        0,
+        0,
+        10530
+      ],
+      [
+        7903740,
+        0,
+        0,
+        3375122
+      ]
+    ],
+    "confusion_row_norm": [
+      [
+        0.999942185226674,
+        0.0,
+        0.0,
+        5.781477332595479e-05
+      ],
+      [
+        0.5979068197900278,
+        0.0,
+        0.0,
+        0.4020931802099722
+      ],
+      [
+        0.9933956057258154,
+        0.0,
+        0.0,
+        0.006604394274184596
+      ],
+      [
+        0.7007568671378371,
+        0.0,
+        0.0,
+        0.29924313286216286
+      ]
+    ],
+    "classes": [
+      "soil",
+      "crop",
+      "nlw",
+      "blw"
+    ],
+    "objects": {
+      "cover": 0.25,
+      "min_area": 16,
+      "per_class": {
+        "crop": {
+          "recall": 0.0,
+          "precision": null,
+          "f1": null,
+          "n_gt": 207,
+          "n_pred": 0,
+          "recall_by_size": {
+            "small": 0.0,
+            "medium": 0.0,
+            "large": 0.0
+          },
+          "n_gt_by_size": {
+            "small": 32,
+            "medium": 74,
+            "large": 101
+          }
+        },
+        "nlw": {
+          "recall": 0.0,
+          "precision": null,
+          "f1": null,
+          "n_gt": 264,
+          "n_pred": 0,
+          "recall_by_size": {
+            "small": 0.0,
+            "medium": 0.0,
+            "large": 0.0
+          },
+          "n_gt_by_size": {
+            "small": 161,
+            "medium": 80,
+            "large": 23
+          }
+        },
+        "blw": {
+          "recall": 0.08686969545681478,
+          "precision": 0.8594363791631084,
+          "f1": 0.15779033554739264,
+          "n_gt": 2003,
+          "n_pred": 5855,
+          "recall_by_size": {
+            "small": 0.02127659574468085,
+            "medium": 0.088379705400982,
+            "large": 0.4377880184331797
+          },
+          "n_gt_by_size": {
+            "small": 1175,
+            "medium": 611,
+            "large": 217
+          }
+        }
+      }
+    },
+    "n_images": 1028,
+    "infer_ms_per_image": 103.58015716177562,
+    "peak_gpu_mem_mb": 2932.09375,
+    "window": 512,
+    "stride": 384,
+    "scale": 1.0
+  }
+}

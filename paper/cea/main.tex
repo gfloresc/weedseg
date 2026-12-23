@@ -1,0 +1,706 @@
+% Versión para Computers and Electronics in Agriculture (Elsevier, elsarticle). Generada a partir de ../main.tex.
+% Compilar en paper/cea/: ~/.local/opt/tectonic/tectonic main.tex
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{lineno}
+\usepackage[section]{placeins}
+\graphicspath{{../}}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\makeatletter\def\input@path{{../}}\makeatother
+\journal{Computers and Electronics in Agriculture}
+
+\setlength{\emergencystretch}{1.5em}
+\begin{document}
+\begin{frontmatter}
+\title{Beyond random splits: how far frozen foundation backbones generalize in maize--weed segmentation}
+\author{Gerardo Flores\corref{cor1}}
+\ead{gerardo.flores@tamiu.edu}
+\cortext[cor1]{Corresponding author.}
+\affiliation{organization={RAPTOR Lab, School of Engineering, College of Arts and Sciences, Texas A\&M
+  International University}, city={Laredo}, state={TX}, postcode={78041}, country={USA}}
+
+\begin{abstract}
+Maize--weed segmentation models report mIoU above 0.90, but almost always on random splits where training and test
+images share capture sessions, leaving their performance in new fields unclear. We propose a shift-aware protocol
+and compare eleven backbones, including ViT-B controls differing only in pretraining or adaptation, on the maize
+subset of CropAndWeed (1,836 images, 168 sessions). Our 258 runs cover three seeds, splits by session, field type
+and illumination, and a leakage control, and we test transfer without retraining to three external datasets. Random
+splits mis-rank models, as the backbones differ by at most 0.03 mIoU in-distribution and adding test-session images
+to training changes their ranking. Under field and illumination shift, frozen DINOv3 and DINOv2 lose half as much
+mIoU (0.029--0.031 vs.\ 0.048--0.079). Neither architecture, freezing nor self-supervision alone explains this
+advantage, since a label-pretrained ViT-B, frozen or adapted with LoRA, performs no better than SegFormer, and
+self-supervised and supervised ViT-B pretrained on ImageNet-1k perform alike. Frozen DINOv3 and DINOv2 also transfer
+best (WE3DS grass IoU 0.60--0.65 vs.\ 0.29--0.42), but all models fail on UAV imagery, where ten labeled target
+images recover most of the loss. Narrow-leaf weeds remain the bottleneck (IoU 0.29--0.41 under shift), as small
+plants are predicted as soil. We conclude that models should be selected on splits holding out sessions, fields and
+illumination, that a frozen DINOv2 or DINOv3 backbone is the safest default for new fields, and that a new camera
+requires a check on a few labeled target images. Code and results: https://github.com/gfloresc/weedseg.
+\end{abstract}
+
+\begin{keyword}
+weed detection \sep semantic segmentation \sep domain shift \sep foundation models \sep DINOv3 \sep precision
+agriculture
+\end{keyword}
+\end{frontmatter}
+
+\linenumbers
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=0.62\linewidth]{figures/fig_teaser.pdf}
+\caption{\textbf{In-distribution scores do not rank backbones; domain shift does.} T3 test mIoU on the random split
+(hollow) and averaged over three domain-shift splits (filled; ticks: each split), mean of 3 seeds. The bar length is
+the generalization gap $\Delta$. The DINOv3 and DINOv2 backbones (M3, M4, M7) lose half as much as the others,
+including the same frozen ViT-B pretrained with labels (M8).}\label{fig:teaser}
+\end{figure}
+
+\section{Introduction}
+Maize is among the crops most sensitive to early weed competition, and its site-specific weed control, which
+consists of applying herbicide, mechanical or laser treatment only where weeds are present, requires a perception
+module capable of segmenting crop and weeds at the plant level in the field~\citep{garibaldi2025}. Distinguishing
+narrow-leaf weeds (NLW, grasses) from broad-leaf weeds (BLW) is important because the two groups require different
+herbicides, but it is also difficult, since NLW share the monocot morphology of maize and their thin leaves occupy
+only a few pixels.
+
+Segmentation models for this task have evolved from CNNs~\citep{milioto2018,sa2018weedmap} to transformers. In
+natural maize fields in Aguascalientes, Mexico, \citet{garibaldi2025} compared Swin-UNet, Segmenter and SegFormer on
+a large pixel-annotated dataset, obtaining the best results with SegFormer, with macro mIoU up to 0.913 and NLW IoU
+of 0.657 (reported for different label treatments). However, as in most of the literature, the authors used an
+image-level 80/10/10 partition, balanced by class, with images resized to $512\times512$, and reported no
+variability across training runs. Since images acquired in the same field, on the same day and under the same
+lighting usually end up in both training and test under such a partition, the resulting scores indicate how well a
+model recognizes conditions it has already seen rather than how well it will perform in a new field. The problem
+addressed in this work is that weed segmentation models are evaluated and ranked under a protocol that does not
+reflect deployment, and it is unknown whether the resulting scores and rankings hold when the field, illumination or
+camera changes. In particular, we seek to determine (i)~how much of the reported performance is retained in unseen
+fields, on new days or under different illumination, (ii)~whether newer backbone families, such as self-supervised
+foundation models~\citep{dinov3} and state-space models~\citep{mambavision}, change the answer, (iii)~whether a
+model trained on one dataset generalizes to other farms, cameras and platforms, and how many new labels it needs
+when it does not, and (iv)~where the remaining NLW errors originate.
+
+To address this problem, we propose a shift-aware evaluation protocol in which capture sessions, field types and
+illumination are held out, session leakage is controlled for, and the evaluation is extended to other cameras and
+platforms. We apply this protocol in a controlled study on the public CropAndWeed dataset~\citep{cropandweed} and
+subsequently transfer the trained models to three external datasets. We find that the choice of evaluation protocol
+changes the conclusion, since backbones that are indistinguishable on random splits separate clearly once capture
+sessions, fields and illumination are held out, and the most robust of them, a frozen foundation backbone
+self-supervised at large scale, is also the cheapest to train. The main contributions of this work are the
+following:
+\begin{itemize}\setlength\itemsep{1pt}
+  \item \textbf{A shift-aware protocol showing that random splits overestimate performance and mis-rank models.} We
+  evaluate eleven backbones from four families in 258 runs with versioned splits by capture session, field type and
+  illumination, full-resolution inference, three seeds, and pixel- and plant-level metrics
+  (Secs.~\ref{sec:protocol}--\ref{sec:results}). With a leakage control that keeps the test set and training size
+  fixed, we also show that sharing capture sessions between training and test inflates the scores and changes the
+  observed model ranking.
+  \item \textbf{Evidence that a frozen foundation backbone is the most robust and cheapest option.} Although the
+  models lie within 0.03 mIoU in-distribution, a frozen DINOv2 or DINOv3 backbone halves the generalization gap
+  under shift. This result is supported by session-bootstrap intervals that exclude zero, a capacity-matched
+  control, five pretraining controls that share the ViT-B and differ only in their weights or adaptation, and a cost
+  analysis. Together, these controls show that the robustness is not explained by model size, architecture,
+  freezing, self-supervision alone or LoRA adaptation.
+  \item \textbf{A hierarchy of shifts from new sessions to new cameras and platforms}, obtained by transferring the
+  models without retraining to WE3DS, ACRE and WeedsGalore (Sec.~\ref{sec:transfer}, Fig.~\ref{fig:ladder}) and by
+  measuring how many labeled target images are needed when transfer fails, starting either from the source
+  checkpoint or from generic weights (Sec.~\ref{sec:fewshot}).
+  \item \textbf{A diagnosis of the NLW bottleneck}, which we trace to small plants classified as soil and to coarse
+  masks rather than to confusion with maize, together with two controlled negative results on morphological priors
+  (text-description prototypes and a skeleton-recall loss; Sec.~\ref{sec:priors}) and a problem in the loss function
+  that silently causes rare-class collapse (Sec.~\ref{sec:dice}).
+\end{itemize}
+From these results we conclude that random splits are not a sufficient basis for choosing a weed segmentation model,
+that a frozen DINOv2 or DINOv3 backbone is the safest starting point for deployment in new fields, and that the
+remaining errors on grasses point to finer annotation and higher ground resolution rather than to the morphological
+priors tested here. Code, splits and per-run results are available at \url{https://github.com/gfloresc/weedseg}.
+
+\section{Related work}
+We review previous work on crop--weed segmentation, on evaluation under distribution shift and on the backbones compared here.
+
+Early studies used CNNs to segment crop and weeds in images acquired by field robots and UAVs, mainly in sugar
+beet~\citep{milioto2018,sa2018weedmap}, for which PhenoBench later provided a large benchmark with a
+leaderboard~\citep{phenobench}. For maize, \citet{picon2022} addressed the pixel-level segmentation of maize
+together with three grass and three broad-leaf weed species, while \citet{garibaldi2025} showed that transformers,
+particularly SegFormer, separate maize, NLW and BLW well in Mexican fields under an image-level split. Public
+datasets with pixel-level annotations of maize and weeds are still scarce, and besides
+CropAndWeed~\citep{cropandweed}, the main options are WE3DS~\citep{we3ds}, a ground-level RGB-D dataset with 17
+species, the robot dataset ACRE~\citep{acre2023} and the UAV dataset WeedsGalore~\citep{weedsgalore}, none of which
+covers the grass species found in Mexican maize fields.
+
+When images are temporally or spatially correlated, random image-level splits can leak information, a known source
+of optimistic results in machine-learning-based science~\citep{kapoor2023leakage}. For this reason, benchmarks such
+as WILDS~\citep{wilds} use group- and domain-based splits to evaluate robustness to deployment shift. In crop--weed
+perception, \citet{liu2026reliability} benchmark classification, detection and segmentation under transfer between
+CropAndWeed and PhenoBench, including calibration and controlled image-condition stress tests. Whereas these authors
+consider shifts between entire datasets, we hold out sessions, fields and illumination within the same dataset,
+control for leakage with a fixed test set and examine whether these shifts change the model ranking. Despite the
+strong effects of field, date and site in agricultural vision, segmentation studies rarely hold out entire capture
+sessions or fields, which motivates our use of group-level and domain splits to quantify the performance gap with
+respect to the random split. In the context of domain generalization, \citet{gulrajani2021} emphasize that model
+selection must not use the test domain and propose training-domain validation as one alternative, and here we
+quantify how much this kind of validation overestimates field performance. Regarding transfer, \citet{gao2022uav}
+studied crop--weed segmentation from ground to UAV imagery, and the authors of WeedsGalore reported in their
+supplementary material the transfer from a maize subset of CropAndWeed to their UAV images~\citep{weedsgalore}. We
+extend this evaluation to three target datasets, both without adaptation and with a few target labels.
+
+SegFormer~\citep{segformer} combines a hierarchical transformer with an MLP decoder, while
+DeepLabV3+~\citep{deeplabv3plus} is an established CNN baseline. Self-supervised foundation models, on the other
+hand, learn dense features from large image collections, and DINOv2 showed that these features, when frozen,
+transfer to segmentation with lightweight heads~\citep{dinov2}, an approach that DINOv3~\citep{dinov3} extends to a
+larger scale. In agriculture, DINOv2 with LoRA has been used for disease and weed identification~\citep{espejo2025},
+DINOv3 for crop--weed detection~\citep{deng2026} and DINOv2 for multi-species segmentation in herbicide trials under
+device, season and UAV shift~\citep{picon2025}, where domain-specific self-supervised pretraining further improved
+robustness~\citep{benito2025}. However, these studies neither evaluate maize--weed segmentation under session, field
+or illumination splits nor control which property of the foundation model explains its robustness. LoRA~\citep{lora}
+allows these models to be adapted with few parameters, while MambaVision~\citep{mambavision} combines convolutional,
+selective state-space and window-attention blocks in a hybrid hierarchical architecture. To our knowledge, whether
+foundation features retain their robustness in maize--weed segmentation under realistic field shift has not been
+tested.
+
+\section{Data and evaluation protocol}\label{sec:protocol}
+This section describes the dataset, the two label treatments, the splits that define each evaluation scenario and the metrics.
+
+Of the 8,034 RGB images ($1920\times1088$) in CropAndWeed~\citep{cropandweed}, acquired with a camera $\sim$1.1\,m
+above the ground and annotated at the pixel level by species, we use the 1,836 images containing maize, which
+correspond to 168 capture sessions. The image metadata include field type (experimental plots or commercial fields),
+illumination (sunny, diffuse, mixed), soil moisture and separability. The class distribution is highly imbalanced,
+with soil accounting for 97.3\% of the pixels, maize for 1.95\%, BLW for 0.55\% and NLW for only 0.10\%.
+
+We consider two label treatments, of which T3 maps species to four classes, namely soil, maize, NLW (all Poaceae in
+the label set) and BLW, whereas T2 merges NLW and BLW into a single weed class. Both treatments ignore other crops
+and the generic ``vegetation'' label.
+
+All splits are stored as text files instead of being generated at runtime (Table~\ref{tab:splits}). The
+\emph{Random} split follows the usual image-level protocol (70/15/15), so that 114 of its 116 test sessions also
+appear in training. We define a capture session as the set of images sharing the 8-character file prefix (site type
+and recording number), which we treat as a single acquisition run, although held-out sessions do not necessarily
+correspond to physically separate plots, since CropAndWeed provides no GPS coordinates. The \emph{Session} split
+assigns each capture session to a single partition, \emph{Exp.$\to$Comm.} uses experimental plots for training and
+commercial fields for testing, and \emph{Sunny$\to$Diffuse} and \emph{Diffuse$\to$Sunny} use opposite illumination
+conditions for training and testing, excluding the 7 sessions with mixed lighting. Except for Random, the validation
+set is drawn from the training domain, as it would be in practice.
+
+\begin{table}[tbp]\centering\small
+\caption{Splits of the maize subset (images and capture sessions per partition).}\label{tab:splits}
+\resizebox{\linewidth}{!}{\input{tables/tab_splits.tex}}
+\end{table}
+
+We compute per-class IoU, DSC, precision and recall, mIoU and the row-normalized confusion matrix on full-resolution
+test images using sliding-window inference (window 512, stride 384). For each weed class, we also report a
+\emph{coverage-based plant detection F1} (plant F1 for short), in which individual plants are approximated by
+8-connected components of at least 16\,px. For recall, a reference component is considered detected if at least 25\%
+of its area is predicted with its class, and we also report recall by plant area (small $<32^2$\,px, large
+$\geq96^2$\,px). For precision, a predicted component is considered correct if at least 25\% of its evaluable pixels
+(those not ignored in the reference) belong to its class in the reference, excluding components lying entirely on
+ignored pixels. Since no one-to-one matching is performed, merged or fragmented plants are not penalized separately,
+so the metric measures whether each plant is covered well enough to be targeted rather than whether it is delineated
+as an instance. We chose the low threshold because the reference masks are coarser than grass blades, and we report
+the results at 50\% and 75\% in the Supplementary Material. Finally, we define the \emph{generalization gap} as
+$\Delta=\text{mIoU}_\text{Random}-\overline{\text{mIoU}}_\text{shift}$, where the second term is the average over
+the three domain-shift splits. Although the test sets differ across splits, they are identical across models, which
+allows us to compare $\Delta$ across models.
+
+\section{Models and training}\label{sec:models}
+We first describe the backbones and controls, followed by the training recipe common to all models.
+
+The backbones considered in this study are M1 SegFormer-B2 (MiT-B2, ImageNet), M2 DeepLabV3+ with ResNet-50
+(ImageNet), M3 frozen DINOv3 ViT-B/16, M4 the same backbone with LoRA ($r=16$) on the query and value projections,
+M5 MambaVision-T (ImageNet-1k) and M6 SegFormer-B5 (MiT-B5, ImageNet), which is comparable in size to DINOv3-B and
+serves as a capacity control. To control for pretraining, M7--M11 keep the ViT-B and the decoder of M3 and change
+only the weights or the adaptation. M7 uses the self-supervised DINOv2 ViT-B/14~\citep{dinov2} and M8 a ViT-B/16
+pretrained with labels on ImageNet-21k~\citep{vit}, while M9 and M10 use ViT-B/16 models pretrained on the same
+ImageNet-1k images, with either the self-supervised DINO objective~\citep{dino} or labels (DeiT-B~\citep{deit}), so
+that they differ only in the objective. M11 adapts M8 with the LoRA configuration of M4, completing a $2\times2$
+design of pretraining and adaptation. M6--M11 were trained only in T3. The ViT-B models build a feature pyramid
+inspired by ViTDet~\citep{vitdet} from blocks 3, 6, 9 and 12 and fuse it with an FPN at a quarter of the input
+resolution, while M5 applies the same FPN to its four native scales. Table~\ref{tab:cost} reports the size and
+computational cost of each model.
+
+Since resizing would erase small weeds, we train all models on random $512\times512$ crops at native resolution,
+with flips, 90° rotations and color jitter as augmentation. The loss combines cross-entropy with soft Dice averaged
+over the classes present in each batch (Sec.~\ref{sec:dice}). We use AdamW for 40k iterations with an effective
+batch size of 8, a cosine schedule with 1.5k warm-up iterations, a learning rate of $6\times10^{-5}$ for pretrained
+weights and $10\times$ that value for new parameters, bf16 precision and three seeds. For each run, we evaluate on
+the test set the checkpoint with the highest validation mIoU. All runs used NVIDIA A30 GPUs (TAMU HPRC Launch).
+
+\section{Results}\label{sec:results}
+We first compare the backbones in distribution and under domain shift, test whether the differences persist under
+session-level resampling and examine which property of the pretrained backbone explains them. We then quantify how
+much random splits, in-domain validation and shared sessions overestimate performance, analyze the errors in
+agronomic terms and by weed class, and close with computational cost, training budget and a pitfall of the Dice
+loss.
+
+\begin{table}[tbp]\centering\small
+\caption{T3 test mIoU (mean $\pm$ std over 3 seeds). Domain mean averages the three shift splits; $\Delta$ =
+Random $-$ domain mean. Bold: best per column. Below the rule: the ImageNet-1k pair and the supervised ViT-B with LoRA
+(M9--M11), which appear in the tables but not in the figures.}\label{tab:t3}
+\resizebox{\linewidth}{!}{\input{tables/tab_miou_t3.tex}}
+\end{table}
+
+The in-distribution scores do not separate the modern backbones, since on the random split SegFormer, DINOv3-LoRA
+and MambaVision differ by at most 0.002 mIoU (0.801--0.803, Table~\ref{tab:t3}), DINOv3-frozen and DeepLabV3+ trail
+by 0.01 and 0.02, respectively, and the ViT-B controls fall in the same range (0.774--0.796). Holding out entire
+sessions reduces mIoU by 0.02--0.03 for all models, although the six strongest remain within 0.006 of each other.
+
+Under domain shift, however, the DINOv2 and DINOv3 backbones generalize best, achieving the highest mean mIoU over
+the three shift splits (DINOv2 0.767, DINOv3 0.762 frozen and 0.766 LoRA vs.\ 0.748 SegFormer). The largest margin
+occurs when training on diffuse light and testing on sunny images, where the DINOv3 backbones gain +0.034 to +0.036
+over SegFormer, or about three seed standard deviations. Accordingly, the generalization gap is 0.029--0.036 for
+these backbones, compared with 0.055 for both SegFormer and the supervised ViT-B, 0.073 for DeepLabV3+ and 0.079 for
+MambaVision (Fig.~\ref{fig:teaser}; per-split results in Supplementary Figs.~S1--S2), with the same ordering for T2
+(0.025--0.029 vs.\ 0.040--0.054, Supplementary Table~S1). The limitations of the in-distribution benchmark are most
+evident for MambaVision, which nearly matches the best model in-distribution but has the largest generalization gap,
+the lowest mean mIoU under shift after DeepLabV3+, and the largest seed variance (Sunny$\to$Diffuse
+$0.726\pm0.029$).
+
+To account for test-set sampling, we resample entire capture sessions from the test set using a paired cluster
+bootstrap (10,000 resamples), drawing the same sessions for all models and averaging each model over its three
+seeds. Since the three shift splits share sessions, each resample of the shift-split mean applies the same session
+weights to the three splits. We report the observed difference as the point estimate and the bootstrap percentiles
+as the interval. On the shift-split mean, the 95\% intervals exclude zero for all contrasts between the frozen
+DINOv3 and the other families (Table~\ref{tab:boot}), whereas on the random split the frozen DINOv3 is slightly
+below SegFormer-B2 and B5 ($-0.010$ and $-0.009$, respectively, with the interval excluding zero for B5 and reaching
+it for B2), so the ranking reverses once fields and illumination are held out. Since the random and shift test sets
+contain different images, we report the two intervals separately rather than testing the change in the difference.
+For the individual splits, 28 of the 36 intervals exclude zero, the exceptions being the frozen DINOv3 against
+SegFormer-B2, SegFormer-B5 and MambaVision on Exp.$\to$Comm., DINOv3-LoRA against SegFormer-B2 on Sunny$\to$Diffuse
+and against the supervised ViT-B with LoRA on Diffuse$\to$Sunny, and the ImageNet-1k pair on all three splits
+(Supplementary Table~S2). These intervals reflect test-set sampling rather than seed variance, which we report
+separately in Table~\ref{tab:t3}. Since DINOv3-B has 94\,M parameters compared with 27\,M for SegFormer-B2, we also
+trained SegFormer-B5 ($\sim$85\,M, M6) with the same recipe as a capacity control. B5 matches B2 both
+in-distribution (0.802) and under shift (mean 0.746 vs.\ 0.748, gap 0.056), so model size does not explain the
+advantage of DINOv3. The same holds across datasets (Sec.~\ref{sec:transfer}), where B5 gains less than 0.03 over B2,
+remains below DINOv3 on all datasets and transfers worse than B2 on WE3DS.
+
+We next examine which property of the pretrained backbone accounts for this robustness. Since DINOv3 differs from
+the other backbones in both architecture and pretraining, the ViT-B controls keep the backbone, the decoder and the
+recipe of M3 fixed and change only the pretrained weights or the adaptation. DINOv2 behaves like DINOv3, achieving
+the highest mean mIoU under shift (0.767) and the smallest generalization gap (0.029), whereas the supervised ViT-B
+loses as much as SegFormer (gap 0.055) and has the lowest mIoU among M1--M8 on Exp.$\to$Comm.\ (0.701). Since the
+three backbones share the architecture and the decoder, are frozen and have nearly the same size (94--95\,M
+parameters), neither the transformer architecture nor freezing explains the advantage. The smaller patches of DINOv2
+(14\,px) do not explain it either, since DINOv3 uses the same 16\,px patches as the supervised ViT-B and generalizes
+as well as DINOv2. According to the paired session bootstrap, the advantage of DINOv2 over the supervised ViT-B
+increases from 0.014 mIoU on the random split (95\% interval 0.009--0.020) to 0.040 on the shift-split mean
+(0.032--0.051), roughly tripling under shift, with intervals that exclude zero on each of the three shift splits
+(Table~\ref{tab:boot}, Supplementary Table~S2). However, since DINOv2 and DINOv3 were trained on large curated
+collections (LVD-142M and LVD-1689M) and the supervised ViT-B on ImageNet-21k, objective and data are confounded in
+this comparison. The ImageNet-1k pair removes this confound, as the self-supervised DINO ViT-B and the supervised
+DeiT-B, pretrained on the same images, differ by 0.001 mIoU under shift (0.705 vs.\ 0.706, 95\% interval $-0.011$ to
+0.009, with intervals that include zero on every shift split), compared with the observed gains of 0.035--0.040 of
+DINOv2 and DINOv3 over the supervised ViT-B. Both also generalize worse than the supervised ViT-B pretrained on the
+larger ImageNet-21k (0.727). Thus, self-supervision alone does not guarantee robustness, and the results are
+consistent with contributions from the scale and curation of the pretraining data and from the refined objectives of
+DINOv2 and DINOv3, whose individual effects our controls cannot separate. The $2\times2$ design shows that LoRA
+adaptation narrows but does not eliminate the advantage of DINOv3 over the supervised ViT-B, improving the latter
+under shift by 0.018 (0.012--0.024) and DINOv3 by only 0.003, an interaction of 0.014 (0.009--0.020). The adapted
+supervised ViT-B (0.745, gap 0.048) remains at the level of SegFormer and 0.021 below DINOv3-LoRA (0.016--0.029), so
+the advantage shrinks from 0.035 to 0.021 but persists. The same pattern is observed across datasets
+(Sec.~\ref{sec:transfer}), where DINOv2 transfers almost as well as DINOv3 and the supervised ViT-B no better than
+SegFormer on WE3DS and WeedsGalore.
+
+\begin{table}[tbp]\centering\small
+\caption{Paired session-level (cluster) bootstrap of the difference in mIoU on the random split and on the shift-split
+mean (T3; 10,000 resamples with session weights shared across the shift splits; each model averaged over 3 seeds). Diff.: observed; CI: bootstrap percentiles; the
+two test sets differ, so the intervals are reported separately. $P^*(\text{diff}\leq0)$:
+empirical fraction of resamples where the first model is not better (0.000: none of the 10,000), not a $p$-value.}\label{tab:boot}
+\resizebox{0.85\linewidth}{!}{\input{tables/tab_boot.tex}}
+\end{table}
+
+Both random splits and in-domain validation overestimate field performance. If the random-split scores are taken as the ``reported'' performance and the shift-split scores as deployment
+performance, the overestimate amounts to 3.1--7.9 mIoU points for T3 and 2.5--5.4 for T2. Validation sets drawn from
+the training domain likewise overestimate test mIoU under shift by 0.03--0.07, with the smallest discrepancy for the
+DINOv3 backbones ($\approx$0.03), and they also change the model ranking: on Sunny$\to$Diffuse, SegFormer ranks first
+on validation, whereas DINOv3-frozen performs best on test. Model selection based on the random split would thus favor
+SegFormer or MambaVision, even though MambaVision ranks only fourth among the five main backbones under shift.
+
+To determine whether sharing capture sessions between training and test inflates the scores, we designed a control
+that separates the effect of session overlap from that of using different test images, since both vary between the
+random and session splits. We randomly divided the images of each of the 18 held-out sessions into two halves (seed
+0), fixed the test set to one half (139 images), and kept the validation set and training size (1,290 images) fixed.
+We then compared the original session training set with the same set after replacing 129 randomly selected images
+with the other half of the test sessions. The replaced images are identical across models and seeds, and the
+replacement leaves the class shares, field types and lighting nearly unchanged (e.g.\ NLW 0.11\% of pixels in both).
+Across three seeds, sharing sessions increases mIoU by 0.006--0.014 for five of the six models, with session-level
+bootstrap intervals excluding zero for four of them, while no clear effect is detected for SegFormer-B2
+(Table~\ref{tab:leak}). Since these gains are smaller than the random--session gaps in Table~\ref{tab:t3}, session
+overlap appears to contribute to, but does not fully explain, the differences between the two protocols. The gains
+also vary across architectures and consequently change the ranking of the mean scores, since without overlap
+SegFormer-B2 ranks first (with SegFormer-B5 and MambaVision tied for fourth at the reported precision), whereas with
+overlap SegFormer-B5 and MambaVision rank first and second, respectively. MambaVision, which has the largest
+generalization gap under domain shift, is also among the models that benefit most from sharing sessions. Only 10\%
+of the training images in this experiment came from the test sessions, and the effect of greater overlap was not
+measured.
+
+\begin{table}[tbp]\centering\small
+\caption{Leakage control at a fixed test set (T3): mIoU on one half of the images of each held-out session, after
+training on 1,290 images without (session split) or with 129 images from the other half of the test sessions
+(mean $\pm$ s.d.\ over 3 seeds). Difference and 95\% interval from a paired bootstrap over the 18 test sessions.}
+\label{tab:leak}
+\resizebox{0.9\linewidth}{!}{\input{tables/tab_leak.tex}}
+\end{table}
+
+In agronomic terms, the shift gap consists mainly of missed weeds. When the errors are expressed as pixel areas
+rather than IoU (Table~\ref{tab:agri}), the differences between models are small on the random split, where all of
+them miss 11--15\% of the weed area (weed predicted as soil or maize). Under shift, however, SegFormer-B2/B5,
+DeepLabV3+, MambaVision and the frozen supervised and ImageNet-1k ViT-B miss 22--25\%, compared with 17--18\% for
+the DINOv2 and DINOv3 backbones and 19\% for the supervised ViT-B with LoRA. The proportion of maize area predicted
+as weed, which could expose the crop to treatment, remains at or below 0.6\% under shift except for DeepLabV3+
+(2.2\%), the ImageNet-1k ViT-B (1.0--1.3\%), MambaVision (1.0\%) and the frozen supervised ViT-B (0.7\%). Although
+only about 0.1\% of the soil area is predicted as weed, the predominance of soil makes it responsible for 75--96\%
+of the 16--22\% of the predicted weed area that is not weed. Confusion between weed classes, which would select the
+wrong herbicide for a detected weed, affects 0.7--2.5\% of the weed area under shift and is lowest for DINOv3-LoRA.
+These percentages represent areas rather than herbicide doses, which would depend on the sprayer geometry.
+
+\begin{table}[tbp]\centering\small
+\caption{Agronomic error areas from the test confusion matrices (T3, mean of 3 seeds; Shift: mean of the three
+shift splits). Missed weed area: NLW+BLW predicted as soil or maize; Maize exposed: maize predicted as weed; Soil
+treated: soil predicted as weed; Wrong weed type: NLW$\leftrightarrow$BLW; False weed: share of the predicted weed
+area that is soil or maize. Percentages of the true area of the class, except the last column.}\label{tab:agri}
+\resizebox{\linewidth}{!}{\input{tables/tab_agri.tex}}
+\end{table}
+
+Narrow-leaf weeds are the bottleneck for all models, and they are lost to soil rather than to maize. NLW IoU
+decreases from 0.43--0.48 in-distribution to 0.33--0.41 under shift (Table~\ref{tab:weeds}; per-split results in
+Supplementary Fig.~S4), while maize IoU remains at 0.86--0.92. At the plant level, NLW detection F1 under shift is
+0.56--0.67, with smaller differences between backbones than in pixel IoU, since the DINOv3 backbones find more NLW
+plants (recall 0.74 vs.\ 0.70 for SegFormer) but also predict more false plants, resulting in an F1 (0.65--0.66)
+similar to that of SegFormer (0.67). Increasing the coverage threshold to 50\% and 75\% reduces NLW F1 for all
+models to 0.44--0.56 and 0.20--0.25, respectively, and further shrinks the differences between backbones
+(Supplementary Table~S4), because the reference masks are coarser than the blades. On Exp.$\to$Comm.\
+(Fig.~\ref{fig:confusion}), 31--37\% of NLW pixels are classified as soil and only 5--7\% as maize, which is
+consistent with the results of \citet{garibaldi2025} on Mexican fields. Most NLW plants are small (4,052 of 4,433 in
+the Exp.$\to$Comm.\ test set are below $32^2$\,px) and these are the hardest to detect (Supplementary Fig.~S3),
+although DINOv3 achieves the highest recall for them (0.73--0.74 vs.\ 0.69 SegFormer and 0.62 MambaVision). The
+gains of DINOv3 under shift come mainly from BLW (+0.05 IoU over SegFormer) and from fewer NLW$\to$BLW errors
+(0.07$\to$0.03 on Exp.$\to$Comm.). The qualitative results (Fig.~\ref{fig:qual}) show that errors concentrate on
+thin, small grass blades that are missed or merged into soil and on reference masks coarser than the leaves (in
+other test images, NLW is even annotated as an outline around broad-leaf plants), which limits the achievable NLW
+IoU. Maize--grass confusion does occur, but on large grass plants, as in the third row, where all models classify a
+long grass blade as maize.
+
+\begin{table}[tbp]\centering\small
+\caption{T3 weed classes: pixel IoU and plant-level F1, averaged over in-distribution (Random, Session) and
+domain-shift splits.}\label{tab:weeds}
+\resizebox{\linewidth}{!}{\input{tables/tab_weeds_t3.tex}}
+\end{table}
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=0.78\linewidth]{figures/fig_confusion_set_exp2app.pdf}
+\caption{Row-normalized confusion on Exp.$\to$Comm.\ (T3, mean of 3 seeds).}\label{fig:confusion}
+\end{figure}
+
+\IfFileExists{figures/fig_qualitative.pdf}{
+\begin{figure}[tbp]\centering
+\includegraphics[width=\linewidth]{figures/fig_qualitative.pdf}
+\caption{Test crops under domain shift (seed 0, T3). Images were drawn at random among test images containing both
+NLW and BLW; crops are centered on the weeds. Numbers: NLW / BLW IoU within the crop (nan: class absent from
+the crop).}\label{fig:qual}
+\end{figure}}{\begin{figure}[tbp]\centering\fbox{\parbox{0.9\linewidth}{\centering\todo{qualitative figure}}}
+\caption{Qualitative results.}\label{fig:qual}\end{figure}}
+
+Freezing a DINOv2 or DINOv3 backbone also provides this robustness at the lowest training cost
+(Table~\ref{tab:cost}; Supplementary Fig.~S5). Training the 7.9\,M parameters of DINOv3-frozen requires 1.9\,GB of
+memory and 1.35\,h on an A30, compared with 27\,M, 5.7\,GB and 2.3\,h for SegFormer, although inference takes 7\%
+longer (121 vs.\ 113\,ms per $1920\times1088$ image), and the cost of the frozen DINOv2 is similar (2.4\,GB,
+1.5\,h). LoRA adds 0.6\,M parameters and 1.2\,GB for a marginal gain, while on the supervised ViT-B it requires
+3.1\,GB and 2.0\,h for a larger gain that still leaves it below the frozen DINOv3. Since DINOv3-B has more total
+parameters (94\,M), the comparison favors it in capacity but not in training cost.
+
+\begin{table}[tbp]\centering\small
+\caption{Model size and cost (A30, T3, 40k iterations, mean over runs).}\label{tab:cost}
+\resizebox{\linewidth}{!}{\input{tables/tab_cost.tex}}
+\end{table}
+
+We also examined whether a shorter training budget changes these conclusions. With the same recipe and only 4k
+iterations, single-seed development runs yielded Exp.$\to$Comm.\ test mIoU of 0.746 (SegFormer), 0.756
+(DINOv3-frozen) and 0.762 (DINOv3-LoRA), compared with $0.740\pm0.010$, $0.742\pm0.003$ and $0.757\pm0.005$ with 40k
+iterations. Thus, in these runs a ten-fold longer schedule did not improve robustness to shift, although this result
+is only indicative since the short runs used a single seed, whereas on the session split it increased SegFormer mIoU
+from $0.763\pm0.003$ to $0.779\pm0.003$.
+
+\subsection{A pitfall: soft Dice over absent classes}\label{sec:dice}
+In our early experiments, we averaged the multiclass soft Dice over all classes, including those absent from the
+batch, for which the term reduces to $1-\epsilon/(\sum p+\epsilon)$ and thus penalizes any probability mass assigned
+to an absent class. This matters here because NLW accounts for 0.1\% of the pixels and is absent from about 80\% of
+the $512\times512$ training crops and about 40\% of the four-crop batches used to compute the loss. Two short
+development runs (4k iterations, one seed; DINOv3-LoRA on Exp.$\to$Comm.\ and DeepLabV3+ on a 500-image development
+split) converged to solutions that never predicted NLW (IoU 0.000, mIoU 0.655 and 0.622). Averaging Dice only over
+the classes present in the batch prevented this collapse (mIoU 0.762 and 0.721, NLW IoU 0.428 and 0.417) and also
+improved SegFormer, whose NLW performance had been reduced without collapsing (0.715$\to$0.746). We use the
+corrected loss in all reported results and highlight this issue because its dependence on the seed and class
+frequency may cause it to go unnoticed in single-run studies.
+
+\section{Cross-dataset transfer}\label{sec:transfer}
+We next examine whether the ranking observed within CropAndWeed holds on three public datasets, whose results we
+discuss from the most to the least similar camera and platform. We evaluate the T3 models trained on the CropAndWeed
+random split (3 seeds each) without retraining or adaptation. \emph{WE3DS}~\citep{we3ds} contains images of 17
+species acquired at an experimental farm in Austria with a nadir RGB-D stereo camera system mounted at 90\,cm on a
+hand-pushed cart ($1600\times1144$, 0.4\,mm/px). We use only the RGB images and follow the CropAndWeed mapping,
+assigning its three grasses (\emph{Digitaria sanguinalis}, \emph{Avena fatua}, \emph{Bromus secalinus}) to NLW, its
+seven wild dicots to BLW and corn to maize, while ignoring the remaining crops and void. The official test split
+contains 1,028 images, and maize appears in 403 images of the entire dataset (158 in test) but never together with
+grasses, so we evaluate all classes on the test split at native scale. \emph{WeedsGalore}~\citep{weedsgalore}
+consists of 156 crops of $600\times600$ px acquired over a German maize field on four dates with a DJI Phantom~4
+multispectral UAV at 5\,m (2.5\,mm/px). We use its narrow-band R, G and B channels, stretching each between the 1st
+and 99th percentiles, assign barnyard grass (\emph{Echinochloa crus-galli}) to NLW and amaranth and \emph{Galinsoga}
+to BLW, and ignore ``weed other'' (31\% of weed instances). \emph{ACRE}~\citep{acre2023} was acquired in 2022 at
+Montoldre, France, using a four-wheel robot equipped with a nadir Basler acA2000-50gc camera ($2046\times1080$),
+with one polygon annotated per plant. We use its 500 maize images (five sessions), assigning ryegrass (\emph{Lolium
+perenne}) to NLW and \emph{Chenopodium album}, \emph{Matricaria} and mustard (\emph{Sinapis arvensis}) to BLW, while
+ignoring beans and plants marked as unknown. Since ground resolution varies across datasets, we also run
+sliding-window inference on rescaled images (WE3DS $\times$0.5--1.5, ACRE $\times$0.5--2, WeedsGalore $\times$1--4)
+and map the predictions back to the reference resolution. We report the main results at native scale for each
+dataset and provide those at the best scale per model, an optimistic oracle choice based on the test images, only as
+a complement (Supplementary Table~S3, Fig.~S6).
+
+\begin{table}[tbp]\centering\small
+\caption{Transfer without retraining of the CropAndWeed models (random split, mean of 3 seeds). WE3DS: test split at
+native scale (maize occurs in 158 of its images). ACRE: 500 maize images; WeedsGalore: all 156 images; all at native scale (best scale per model in
+Supplementary Table~S3). Bold: best per column.}\label{tab:transfer}
+\resizebox{\linewidth}{!}{\input{tables/tab_transfer.tex}}
+\end{table}
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=0.8\linewidth]{figures/fig_shift_ladder.pdf}
+\caption{\textbf{A hierarchy of shifts.} T3 test mIoU of the same models (trained on the CropAndWeed random split,
+except the session and field/illumination points, which use the corresponding splits) as the test data move away
+from the training distribution. Mean of 3 seeds. Across datasets the label sets and annotation protocols differ,
+so the last three points compare models, not datasets.}\label{fig:ladder}
+\end{figure}
+
+On WE3DS, the closest target given its cart-mounted RGB camera, transfer holds and the gap between backbones widens.
+DINOv3-frozen achieves 0.827 mIoU, with NLW IoU of 0.649, BLW IoU of 0.763 and maize IoU of 0.90
+(Table~\ref{tab:transfer}). The advantage of the DINOv3 backbones over the other families increases, although the
+frozen model now outperforms the LoRA model and nearly doubles the NLW IoU of SegFormer (0.649 vs.\ 0.332), while
+the spread among all models grows from 0.05 mIoU under in-dataset shift to 0.26. The pretraining controls follow the
+same split, with DINOv2 ranking second (0.800, NLW IoU 0.604), whereas the supervised ViT-B (0.692), the ImageNet-1k
+pair (0.707--0.720) and the supervised ViT-B with LoRA (0.715) remain close to SegFormer. Tripling the size of
+SegFormer does not improve transfer, as B5 reaches 0.652 compared with 0.691 for B2. LoRA adaptation, which slightly
+improved performance within CropAndWeed, now reduces mIoU by 0.035 and NLW IoU by 0.13, consistent with fine-tuning
+biasing the features toward the training dataset. The higher scores of the frozen model on WE3DS than on the
+CropAndWeed shift splits should not be read as WE3DS being easier in general, because its weeds occupy more pixels
+(0.4\,mm/px) and its label set and annotation style differ.
+
+The results on ACRE show that a nadir RGB camera does not by itself guarantee transfer. Although maize segmentation
+remains reasonable (IoU 0.70--0.82), all models miss most weeds, with NLW IoU of 0.04--0.12 and BLW IoU of
+0.32--0.49, and mIoU drops to 0.51--0.59. The main errors are omissions rather than confusion between plant classes,
+as DINOv3-frozen classifies 75\% of ryegrass pixels and 52\% of broad-leaf pixels as soil and almost none as maize.
+ACRE contains dense weed seedlings that are often blurred by robot motion or overexposed, and since its annotation
+protocol also differs from that of CropAndWeed, the drop mixes differences in appearance and in labeling. The DINOv2
+and DINOv3 backbones again perform best (DINOv2 0.591, DINOv3-LoRA 0.590, DINOv3-frozen 0.572, vs.\ 0.510--0.568 for
+the others), although the spread across models decreases to 0.08 and here LoRA adaptation slightly outperforms the
+frozen backbone.
+
+On WeedsGalore, where both the sensor and the platform change, all models fail, with a maximum mIoU of 0.42
+(DINOv3-LoRA) and maize IoU of at most 0.14 at native scale. Even with the best upsampling factor per model, an
+oracle choice, these values reach only 0.49 and 0.39, respectively. Scale mismatch appears to account for a
+substantial part of the errors, since at native resolution 63\% of maize pixels are classified as NLW (DINOv3-LoRA,
+seed 0), because maize leaves seen from 5\,m are as thin in pixels as grass blades in CropAndWeed
+(Fig.~\ref{fig:qualtransfer}, rows 3--4). Upsampling reduces this percentage to 36\% at $\times$3 and improves maize
+IoU for the foundation backbones and SegFormer (Supplementary Fig.~S6), whereas mIoU decreases for DeepLabV3+ and
+MambaVision. NLW, however, is rarely recovered (IoU $\leq$0.05 at native scale and $\leq$0.15 at any scale), with
+DINOv3-LoRA classifying 68--74\% of NLW pixels as soil. Since the narrow-band channels also alter the color
+statistics, this experiment combines changes in resolution, spectral response and viewpoint. To isolate the effect
+of resolution, we reduced the CropAndWeed random-split test images to 0.75, 0.5 and 0.25 of their size before
+inference, so that plants appear smaller, and, as a control, reduced and enlarged them back to the original size,
+which removes detail without changing apparent size (SegFormer, DINOv3-frozen and MambaVision, three seeds;
+Supplementary Table~S5). At a quarter of the size, 13--23\% of maize pixels are classified as NLW and NLW IoU falls
+to 0.03--0.06, the same failure observed on WeedsGalore, whereas removing the same amount of detail at the original
+size sends only about 1\% of maize to NLW. Thus, the confusion between maize and grass on the UAV images is
+explained mainly by the apparent size of the plants, although separating the remaining spectral and viewpoint
+effects would require ground-level images acquired with the UAV camera.
+
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=\linewidth]{figures/fig_qualitative_transfer.pdf}
+\caption{Transfer examples at native scale, drawn at random (seed 0) among WE3DS test images with maize (row 1) or
+grasses (row 2) and WeedsGalore validation and test images (rows 3--4). Columns 3--5: CropAndWeed models (random
+split, seed 0) without adaptation; column 6: frozen DINOv3 fine-tuned on 10 labeled target images. Numbers: IoU
+within the crop for each class present (maize / NLW / BLW). On the UAV images every unadapted model labels maize as
+grass; ten target images fix it, whereas on WE3DS the same fine-tuning erases the grass.}\label{fig:qualtransfer}
+\end{figure}
+
+\section{Adapting with few target labels}\label{sec:fewshot}
+Since a practitioner deploying a CropAndWeed model on a new camera can usually annotate a few images, we fine-tune
+M1, M3 and M4 on $k\in\{5,10,25,50\}$ labeled images randomly selected from the official training split of each
+target dataset (different per seed, identical across models) or on the full split (1,540 WE3DS, 104 WeedsGalore
+images). Training starts either from the CropAndWeed checkpoint of the same seed or from the generic pretrained
+weights. With so few labels, no validation set is available, so all runs follow a fixed schedule (3,000 iterations,
+300 warm-up, the recipe of Sec.~\ref{sec:models}) and are evaluated at the last iteration and native resolution on
+the WE3DS test split or on the WeedsGalore validation and test images (52) (Table~\ref{tab:fewshot},
+Fig.~\ref{fig:fewshot}).
+
+On WE3DS, naive fine-tuning with few labels degrades transfer, since no model fine-tuned on 5--25 images reaches its
+zero-shot score (0.58--0.73 vs.\ 0.827 for frozen DINOv3). With 50 images, SegFormer (0.751 vs.\ 0.691) and
+DINOv3-LoRA (0.865 vs.\ 0.792) exceed their zero-shot scores, whereas frozen DINOv3 remains slightly below (0.821
+vs.\ 0.827), and training on the full split increases mIoU to 0.89--0.90 for all three models. Since random samples
+of a few WE3DS images rarely contain maize (present in one image in six), and grasses are even rarer, a plausible
+explanation is that short fine-tuning on such samples overwrites knowledge acquired by the source model.
+Fig.~\ref{fig:qualtransfer} (row 2) illustrates this behavior, with the grass detected by every unadapted model
+disappearing after fine-tuning on ten images. Even so, with 5--10 images, starting from CropAndWeed yields a gain of
+0.10--0.25 mIoU over generic pretrained weights, with which the models never predict NLW.
+
+On the new sensor, however, about ten labeled images recover most of the loss. On WeedsGalore, where zero-shot
+transfer fails (0.39--0.43 mIoU on these images at native scale), five labeled images increase mIoU to 0.68--0.70
+for all models and ten to 0.72--0.74, close to the 0.75--0.77 obtained with all 104 training images, while NLW IoU
+increases from $\leq$0.06 to about 0.5. Since the source checkpoint offers no advantage over generic pretrained
+weights (differences $\leq$0.012) and the three backbones perform within 0.02 of each other, these results indicate
+that performance under this sensor shift is not limited by what the models learned on CropAndWeed.
+
+The protocol is deliberately simple, and stratified sampling of labeled images, a lower learning rate, fewer
+iterations or the inclusion of source data during fine-tuning would probably reduce the forgetting observed on WE3DS.
+Our results therefore characterize the limitations of naive fine-tuning, not what more careful adaptation can achieve.
+
+\begin{table}[tbp]\centering\small
+\caption{Fine-tuning on $k$ labeled target images (T3 test mIoU, mean of 3 seeds; CropAndWeed init / generic init).
+Zero-shot: the CropAndWeed model without adaptation on the same test images at native scale.}\label{tab:fewshot}
+\resizebox{\linewidth}{!}{\input{tables/tab_fewshot.tex}}
+\end{table}
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=0.92\linewidth]{figures/fig_fewshot_target.pdf}
+\caption{Fine-tuning on few labeled target images: mIoU (top) and NLW IoU (bottom), mean $\pm$ std over 3 seeds.
+Solid: CropAndWeed initialization; dotted: generic pretrained weights; dashed horizontal lines: zero-shot score of the
+CropAndWeed model on the same images.}\label{fig:fewshot}
+\end{figure}
+
+\section{Morphological priors for grasses (summary)}\label{sec:priors}
+Since NLW errors arise from small, thin plants, we tested two ways of incorporating grass morphology into the frozen
+DINOv3 model (details, tables and 225 additional runs in the Supplementary Material). (i) Replacing the linear
+classifier with cosine similarity to frozen CLIP~\citep{clip} text embeddings of expert descriptions of each class
+did not outperform controls based on class names, random words~\citep{waffleclip} or learned prototypes, all of
+which remained within 0.007 mIoU on every split, even when training on 2\% or 10\% of the images. (ii) A
+skeleton-recall loss~\citep{skelrecall} increased recall for small NLW plants (0.61$\to$0.76 on Exp.$\to$Comm.\ at
+weight 1) but reduced NLW IoU and mIoU and did not improve performance on WE3DS. Thus, neither prior resolves the
+NLW bottleneck.
+
+\section{Discussion}
+Our starting problem was that weed segmentation models are ranked under random splits that do not reflect deployment
+conditions. The results show that this matters, since the ranking under random splits does not predict the ranking
+under shift, and the backbone favored by random splits is not the one that generalizes best. Below we discuss why
+this happens, its practical implications and the questions that remain open.
+
+The DINOv2 and DINOv3 backbones exhibit their largest gains under illumination shift and in the transfer from
+experimental plots to commercial fields, that is, where color statistics, soil texture and weed communities change
+but plant morphology does not. The pretraining controls show that this robustness comes from the pretrained weights
+and not from the ViT architecture or from freezing alone, since the same frozen ViT-B pretrained with labels on
+ImageNet-21k generalizes no better than SegFormer. Self-supervision is not sufficient either, as DINO and supervised
+DeiT generalize equally when pretrained on the same ImageNet-1k images. This result is consistent with a
+contribution of the scale and diversity of the pretraining data, although our controls cannot separate it from the
+refinements of the DINOv2 and DINOv3 objectives. A plausible mechanism, which we did not measure directly, is that
+features learned without labels from a large and diverse image collection depend less on the color and texture
+statistics of the training fields than features fine-tuned end to end on a few hundred images, and that freezing the
+backbone prevents these features from adapting to such statistics. This explanation is consistent with the frozen
+model matching the LoRA-adapted model within CropAndWeed and transferring better to WE3DS (on ACRE, LoRA is 0.02
+ahead). MambaVision, on the other hand, fits the source domain as well as any backbone but degrades the most under
+shift, and its largest validation--test discrepancy (up to 0.071) is consistent with over-specialization to
+source-domain cues.
+
+\paragraph{Practical recommendations}
+(1) Report results on splits that hold out capture sessions, fields and illumination, together with seed variance,
+since random splits measure in-distribution accuracy but are insufficient for selecting a backbone on the basis of
+robustness. (2) A frozen DINOv2 or DINOv3 backbone with a lightweight decoder is a strong starting point, as it
+stays within about 0.01 mIoU of SegFormer in-distribution and was the most robust option on average under shift.
+Freezing the backbone also makes it the cheapest option to train, to the point that a single consumer GPU is enough
+(our development runs used an 8\,GB RTX 4060). (3) Evaluate weeds at both the pixel and the plant level, since pixel
+IoU for thin grasses is limited by annotation coarseness, whereas plant detection determines where the sprayer acts.
+(4) Before deployment, evaluate the model on a few labeled images from the target camera and fine-tune only if this
+check shows that it helps, because for a new sensor about ten labeled images recover most of the performance loss,
+whereas for a similar camera naive fine-tuning on a few images can degrade performance. (5) When classes are rare,
+average Dice over the classes present in the batch.
+
+Since NLW errors arise from small, thin plants being classified as soil rather than maize, losses that penalize
+maize--grass confusion would target the wrong error. Neither of the two morphological priors we tested improved
+overall performance, since text descriptions of grass morphology add nothing beyond fixed anchors and the
+thin-structure loss only shifts the precision--recall operating point. When labels are available, the frozen
+foundation features appear to already encode the information contained in these descriptions, and the remaining
+errors seem instead to reflect limitations in resolution and annotation (blades of 2--5 px, masks drawn as blobs).
+The resolution ablation supports this reading, because NLW is the class most sensitive to ground resolution, and
+halving the apparent size of the plants lowers NLW IoU by 0.12--0.21, whereas maize IoU changes by at most 0.06
+(Supplementary Table~S5). The more promising directions are therefore leaf-precise annotations and higher ground
+resolution during image acquisition.
+
+Within CropAndWeed, a change in session, illumination or field reduces mIoU by 0.004--0.104, whereas a change in
+sensor and platform causes all models to fail, with the apparent size of the plants as a major factor, as the
+resolution ablation indicates. Between these extremes, transfer to another dataset acquired with a nadir RGB camera
+can preserve almost all performance (WE3DS) or miss most weeds (ACRE). A similar camera is therefore necessary but
+not sufficient, since weed size and sharpness in pixels and the annotation protocol matter just as much. Across all
+three external datasets, the DINOv2 and DINOv3 backbones transfer best. In practice, training data should match the
+deployment camera and ground resolution, although rescaling at inference can partially compensate for a resolution
+mismatch, and transfer should be assessed on a small labeled sample of the target imagery before field deployment.
+
+\paragraph{Limitations}
+We train on a single dataset acquired in Austrian fields at a fixed camera height and use three seeds. Since test
+sets differ across splits, we compare models within each split, and since label sets and annotation styles differ
+across datasets, the cross-dataset results compare models rather than datasets. Training sets also differ in size
+across domain splits (464--913 images, compared with 1,285 for Random), so the generalization gaps reflect both
+domain shift and data quantity. Held-out sessions are not necessarily spatially independent (no GPS), the leakage
+control considers a single overlap level (10\% of training images), and the reference masks are coarser than grass
+blades. We control for model capacity only within the SegFormer family (B2 vs.\ B5) and for pretraining only within
+ViT-B, where the ImageNet-1k pair separates objective from data only at that scale, not for the curated collections
+of DINOv2 and DINOv3. The resolution ablation is synthetic and limited to three backbones, few-label adaptation
+follows a naive fixed schedule, and we use a single training budget and a single recipe tuned on development splits.
+The most important next step is to test the protocol on maize fields with tropical grass and sedge species, such as
+those of central Mexico.
+
+\section{Conclusion}
+We examined whether the high scores reported for maize--weed segmentation, and the model rankings they imply, hold
+when the field, illumination or camera changes at deployment. Our results show that they do not, and that the
+evaluation protocol decides which backbone looks best. Under the random image-level splits commonly used in the
+field, the eleven backbones differ by at most 0.03 mIoU, yet these splits overestimate field performance by up to
+eight mIoU points and can favor the least robust model. With the test set and training size fixed, drawing 10\% of
+the training images from the test sessions increased mIoU by up to 0.014 and changed the observed ranking. Once
+fields and illumination are held out, a frozen DINOv2 or DINOv3 backbone halves the performance drop at the lowest
+training cost, whereas a capacity-matched SegFormer does not close this gap, nor does the same ViT-B pretrained with
+labels, even with LoRA. Since self-supervised and supervised ViT-B pretrained on ImageNet-1k also perform alike, the
+advantage is not explained by architecture, freezing or self-supervision alone and is consistent with the scale and
+curation of the pretraining data. The DINOv2 and DINOv3 backbones also transfer best to the three external datasets,
+reaching NLW IoU of 0.60--0.65 on WE3DS compared with 0.29--0.42 for the other backbones. Transfer nevertheless
+depends on more than camera type, since most weeds are missed in ACRE's robot images and all models fail when the
+sensor and the platform change. In the latter case, about ten labeled target images recover most of the loss,
+whereas on a similar camera naive few-shot fine-tuning with randomly selected images degrades performance.
+Narrow-leaf weeds remain the bottleneck, with errors that point to limitations in resolution and annotation rather
+than to maize--grass confusion, and neither expert text descriptions nor a thin-structure loss resolves this
+problem.
+
+We therefore conclude that (i) random image-level splits are not a sufficient basis for choosing a weed segmentation
+model, and evaluation should hold out sessions, fields and illumination; (ii) a frozen DINOv2 or DINOv3 backbone with a
+lightweight decoder is the safest starting point for deployment in new fields, because it combines the highest
+robustness with the lowest training cost; (iii) a model should be checked on a few labeled images from the deployment camera
+before use, since camera similarity alone does not guarantee transfer; and (iv) further progress on grass weeds is
+more likely to come from finer annotation and higher ground resolution, to which grasses are the most sensitive class,
+than from morphological priors. We release the
+splits, code and per-run results so that these comparisons can be reproduced and extended.
+
+
+
+\section*{CRediT authorship contribution statement}
+\textbf{Gerardo Flores:} Conceptualization, Methodology, Software, Investigation, Formal analysis, Visualization,
+Writing -- original draft, Writing -- review \& editing.
+
+\section*{Declaration of competing interest}
+The author declares that he has no known competing financial interests or personal relationships that could have
+appeared to influence the work reported in this paper.
+
+\section*{Data availability}
+Code, configuration files, versioned splits and per-run metrics are available at
+\url{https://github.com/gfloresc/weedseg}.
+CropAndWeed is available from its authors under a non-commercial license; WE3DS, ACRE and WeedsGalore are available
+under CC BY 4.0 from their authors.
+
+\section*{Acknowledgements}
+This work was supported by the Texas A\&M International University Presidential Research Development Award and
+by the NVIDIA Academic Grant Program. It used the Launch cluster of Texas A\&M University High Performance Research
+Computing through allocation CIS250630 from the Advanced Cyberinfrastructure Coordination Ecosystem: Services \&
+Support (ACCESS) program, which is supported by U.S. National Science Foundation grants \#2138259, \#2138286,
+\#2138307, \#2137603 and \#2138296.
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{../refs}
+\end{document}

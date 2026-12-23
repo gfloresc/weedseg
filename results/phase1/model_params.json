@@ -1,0 +1,46 @@
+{
+  "m1_segformer": {
+    "total": 27.3497,
+    "trainable": 27.3497
+  },
+  "m2_deeplabv3plus": {
+    "total": 26.678356,
+    "trainable": 26.678356
+  },
+  "m3_dinov3b_frozen": {
+    "total": 93.581252,
+    "trainable": 7.920836
+  },
+  "m4_dinov3b_lora": {
+    "total": 94.171076,
+    "trainable": 8.51066
+  },
+  "m5_mambavision_t": {
+    "total": 36.183396,
+    "trainable": 36.183396
+  },
+  "m6_segformer_b5": {
+    "total": 84.59642,
+    "trainable": 84.59642
+  },
+  "m7_dinov2b_frozen": {
+    "total": 94.501316,
+    "trainable": 7.920836
+  },
+  "m8_vitb_in21k_frozen": {
+    "total": 93.719492,
+    "trainable": 7.920836
+  },
+  "m9_dinob_in1k_frozen": {
+    "total": 93.719492,
+    "trainable": 7.920836
+  },
+  "m10_deitb_in1k_frozen": {
+    "total": 93.719492,
+    "trainable": 7.920836
+  },
+  "m11_vitb_in21k_lora": {
+    "total": 94.309316,
+    "trainable": 8.51066
+  }
+}

@@ -1,0 +1,10 @@
+# Fase 1c-B: separar rama HR y Skeleton Recall (sobre M3 sin texto), presupuesto completo.
+base: ../lang/base_lang.yaml
+run_name: b4_hr_t3_set_exp2app
+model:
+  protos: learned
+  hr: true
+loss:
+  skel_weight: 0.0
+data:
+  split_dir: splits/cropandweed_maize/set_exp2app

@@ -1,0 +1,12 @@
+# Método propuesto: DINOv3 ViT-B congelado + prototipos de clase en espacio de texto (CLIP ViT-L/14).
+base: ../m3_dinov3b_frozen_t3.yaml
+model:
+  name: dinov3_lang
+  protos: text
+  prompts: configs/prompts/cnw_t3.yaml
+  variant: expert
+  text_encoder: openai/clip-vit-large-patch14
+  n_protos: 6
+  hr: false
+loss:
+  skel_weight: 0.0

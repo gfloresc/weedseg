@@ -1,0 +1,4 @@
+base: m5_mambavision_t_t2_dev500.yaml
+run_name: m5_mambavision_t_t2_session_dev500
+data:
+  split_dir: splits/cropandweed_maize/session_dev500

@@ -1,0 +1,5 @@
+# Control del backbone (fase de revisión): presupuesto completo, 3 semillas, receta común.
+base: ../m7_dinov2b_frozen_t3.yaml
+run_name: m7_dinov2b_frozen_t3_lighting_sunny2diffuse
+data:
+  split_dir: splits/cropandweed_maize/lighting_sunny2diffuse
