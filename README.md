@@ -3,7 +3,10 @@
 Code, versioned splits, per-run metrics and manuscript sources for
 
 > **Beyond random splits: how far frozen foundation backbones generalize in maize–weed segmentation**
-> Gerardo Flores, RAPTOR Lab, Texas A&M International University. Manuscript, 2026.
+> Gerardo Flores<sup>1,2</sup> and Abraham Rodríguez-Mata<sup>2</sup>. Manuscript, 2026.
+> <sup>1</sup> RAPTOR Lab, Texas A&M International University, Laredo, TX, USA.
+> <sup>2</sup> Tecnológico Nacional de México / Instituto Tecnológico de Chihuahua, Chihuahua, Mexico.
+>
 > [[PDF]](paper/cea/main.pdf) [[Supplement]](paper/cea/supplement.pdf)
 
 Weed segmentation models are usually ranked on random image splits, where training and test images share capture
@@ -128,7 +131,7 @@ redistributed here.
 
 ```bibtex
 @unpublished{flores2026randomsplits,
-  author  = {Flores, Gerardo},
+  author  = {Flores, Gerardo and Rodr{\'i}guez-Mata, Abraham},
   title   = {Beyond random splits: how far frozen foundation backbones generalize in maize--weed segmentation},
   note    = {Manuscript},
   year    = {2026}
